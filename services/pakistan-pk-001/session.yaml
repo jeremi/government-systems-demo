@@ -1,0 +1,164 @@
+apiVersion: id.registrystack.org/formats/platform/session-runtime/v1alpha1
+kind: PlatformSessionRuntimeConfig
+personAudience: urn:demo:pakistan:requirements
+modules:
+  - id: requirements
+    product: breg
+    prefix: /registry/requirements/
+    audience: urn:demo:pakistan:requirements
+    signIns: [partner, editor]
+    upstream:
+      cluster: breg
+      prefixRewrite: /
+  - id: casework
+    product: casework
+    prefix: /registry/casework/
+    audience: urn:demo:pakistan:casework
+    signIns: [reviewer, validator]
+    upstream:
+      cluster: casework
+      prefixRewrite: /
+    sourceReads:
+      sourceAudience: urn:demo:pakistan:requirements
+      sourceProfiles:
+        reviewer: requirement-review-source
+        validator: requirement-review-source
+      upstream: breg
+  - id: evidence
+    product: evidence
+    prefix: /registry/evidence/
+    audience: urn:demo:resource:pakistan-requirement:evidence
+    signIns: [partner]
+    upstream:
+      cluster: evidence
+      prefixRewrite: /
+pages:
+  - prefix: /
+    signIn: partner
+    upstream:
+      cluster: preview
+      prefixRewrite: /
+  - prefix: /editor.html
+    signIn: editor
+    upstream:
+      cluster: preview
+  - prefix: /review.html
+    signIn: reviewer
+    upstream:
+      cluster: preview
+  - prefix: /validate.html
+    signIn: validator
+    upstream:
+      cluster: preview
+functions:
+  serviceId: published-requirements
+  declarationDigest: sha256:8e1eaf2d220548c9a103a9ab9664490b49272c5d62aa768588c208b21cbab787
+  passes:
+    perSession: 16
+    perFunction: 64
+    total: 1024
+  serviceCallsPerPerson:
+    requestsPerMinute: 120
+    burst: 30
+  serviceIdentities: []
+  entries:
+    claim-validation:
+      asCaller:
+        - module: casework
+          product: casework
+      callers:
+        page:
+          signIns:
+            - reviewer
+            - validator
+      prefix: /api/functions/claim-validation
+      timeoutSeconds: 10
+    export-requirements:
+      asCaller:
+        - module: requirements
+          product: requirements
+      callers:
+        page:
+          signIns:
+            - partner
+      prefix: /api/functions/export-requirements
+      timeoutSeconds: 10
+    list-published-requirements:
+      asCaller:
+        - module: requirements
+          product: requirements
+      callers:
+        page:
+          signIns:
+            - partner
+      prefix: /api/functions/list-published-requirements
+      timeoutSeconds: 10
+    verify-requirement-edition:
+      asCaller:
+        - module: requirements
+          product: requirements
+        - module: evidence
+          product: evidence
+      callers:
+        page:
+          signIns:
+            - partner
+      prefix: /api/functions/verify-requirement-edition
+      timeoutSeconds: 10
+signIns:
+  partner:
+    clientId: regulatory-partner-pages
+    clientSigningKeyRef: secret:file/partner-sign-in-key
+    scopes: []
+    identityProvider:
+      id: https://partner-id.example.invalid
+      authorization: https://partner-id.example.invalid/authorize
+      token: https://partner-id.example.invalid/token
+      jwks: https://partner-id.example.invalid/jwks
+    productTokens:
+      clientId: programme-partner
+      signingKeyRef: secret:file/partner-product-exchange-key
+      scopes: [registry:requirements:read]
+  editor:
+    clientId: regulatory-editor-pages
+    clientSigningKeyRef: secret:file/editor-sign-in-key
+    scopes: []
+    identityProvider:
+      id: https://editor-id.example.invalid
+      authorization: https://editor-id.example.invalid/authorize
+      token: https://editor-id.example.invalid/token
+      jwks: https://editor-id.example.invalid/jwks
+    productTokens:
+      clientId: requirement-editor
+      signingKeyRef: secret:file/editor-product-exchange-key
+      scopes: [registry:requirements:edit]
+  reviewer:
+    clientId: regulatory-reviewer-pages
+    clientSigningKeyRef: secret:file/reviewer-sign-in-key
+    scopes: []
+    identityProvider:
+      id: https://reviewer-id.example.invalid
+      authorization: https://reviewer-id.example.invalid/authorize
+      token: https://reviewer-id.example.invalid/token
+      jwks: https://reviewer-id.example.invalid/jwks
+    productTokens:
+      clientId: requirement-reviewer
+      signingKeyRef: secret:file/reviewer-product-exchange-key
+      scopes:
+        [registry:requirements:review-source, casework:requirements:decide]
+  validator:
+    clientId: regulatory-validator-pages
+    clientSigningKeyRef: secret:file/validator-sign-in-key
+    scopes: []
+    identityProvider:
+      id: https://validator-id.example.invalid
+      authorization: https://validator-id.example.invalid/authorize
+      token: https://validator-id.example.invalid/token
+      jwks: https://validator-id.example.invalid/jwks
+    productTokens:
+      clientId: requirement-validator
+      signingKeyRef: secret:file/validator-product-exchange-key
+      scopes:
+        [registry:requirements:review-source, casework:requirements:decide]
+me:
+  claims: [sub]

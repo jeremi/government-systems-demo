@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Author an amendment · Pakistan Registry</title>
+    <link rel="stylesheet" href="/service.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div class="demo-banner">
+      Synthetic Registry Stack demonstration. Not an official Government of
+      Pakistan service.
+    </div>
+    <header class="site-header">
+      <a class="brand" href="/"
+        ><span class="brand-mark">PR</span
+        ><span>Pakistan Regulatory<br />Requirements Registry</span></a
+      >
+      <div class="session">
+        <span id="actor"></span>
+        <form action="/session/sign-out" method="post">
+          <button class="link-button" type="submit">Sign out</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="narrow">
+      <p class="eyebrow">Authoring desk</p>
+      <h1>Propose a published amendment</h1>
+      <p class="lede">
+        The live catalog stays on the committed edition until technical review
+        and independent AKTU validation both approve this proposal.
+      </p>
+      <p id="message" role="alert"></p>
+      <aside class="current-strip">
+        <span
+          ><small>Reference</small
+          ><strong id="current-reference"></strong></span
+        ><span
+          ><small>Current edition</small
+          ><strong id="current-edition"></strong></span
+        ><span
+          ><small>Current Gazette</small><strong id="current-gazette"></strong
+        ></span>
+      </aside>
+      <form id="correction" class="form-card" novalidate>
+        <div class="two-column">
+          <label
+            >Next edition<input
+              id="edition"
+              name="edition"
+              type="number"
+              min="1"
+              required /></label
+          ><label
+            >Effective date<input
+              name="effectiveDate"
+              type="date"
+              value="2026-12-15"
+              required
+          /></label>
+        </div>
+        <label
+          >Published summary<textarea name="summary" maxlength="500" required>
+Commercial food premises must display a valid operating licence and inspection status.</textarea>
+        </label>
+        <label
+          >Legal basis<textarea name="legalBasis" maxlength="300" required>
+Pure Food Ordinance 1960 and Islamabad Capital Territory Food Safety Rules</textarea>
+        </label>
+        <label
+          >Gazette reference <span class="required">required</span
+          ><input
+            id="gazette-reference"
+            name="gazetteReference"
+            maxlength="80"
+            placeholder="SRO-512(I)/2026"
+        /></label>
+        <div class="two-column">
+          <label
+            >Compliance fee (PKR)<input
+              name="complianceFeePkr"
+              type="number"
+              min="0"
+              value="30000"
+              required /></label
+          ><label
+            >Statutory SLA (days)<input
+              name="statutorySlaDays"
+              type="number"
+              min="1"
+              value="15"
+              required
+          /></label>
+        </div>
+        <label
+          >Reason for change<textarea
+            name="lastChangeReason"
+            maxlength="300"
+            required
+          >
+Clarify display and inspection requirements following Gazette notification.</textarea>
+        </label>
+        <button id="submit-correction" type="submit">
+          Freeze and submit amendment
+        </button>
+      </form>
+      <section id="proposal-confirmation" class="confirmation" hidden>
+        <h2>Amendment submitted</h2>
+        <p>
+          <strong id="proposal-reference"></strong> is
+          <span id="proposal-status"></span>. The public catalog still shows the
+          previous edition.
+        </p>
+      </section>
+    </main>
+    <footer>Pakistan PK-001 · Synthetic demonstration data</footer>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "edition": {
+      "maximum": 9223372036854775807,
+      "minimum": -9223372036854775808,
+      "type": "integer"
+    },
+    "publication-status": {
+      "enum": [
+        "draft",
+        "published",
+        "withdrawn"
+      ],
+      "maxLength": 9,
+      "type": "string"
+    },
+    "reference": {
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "edition",
+    "publication-status",
+    "reference"
+  ],
+  "type": "object"
+}

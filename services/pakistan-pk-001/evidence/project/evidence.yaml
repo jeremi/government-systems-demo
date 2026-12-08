@@ -1,0 +1,82 @@
+apiVersion: id.registrystack.org/formats/evidence/project/v1alpha1
+kind: EvidenceProject
+project:
+  id: pakistan-requirement
+  version: "1"
+  label: Pakistan requirement checks
+  description: Signed edition checks for the synthetic Pakistan requirements registry.
+lookups:
+  breg-8-registry-11-requirement-12-by-reference:
+    fields:
+      reference:
+        maximumBytes: 128
+        minimumBytes: 1
+        type: string
+    maximumAggregateBytes: 128
+sources:
+  registry-status:
+    acquisitionPosture: field-projected
+    connection: registry
+    inputs:
+      by-reference--reference:
+        selector:
+          field: reference
+          profile: breg-8-registry-11-requirement-12-by-reference
+          role: subject
+    pack:
+      id: registry-status
+      version: sha256:aedaf87f0bc1594690bcafd074799b5dcc6c9d2e34262426f5ee590f3ae19edf
+    route: lookup
+derivations:
+  current-record:
+    interface: assertion-derive/v1
+    source: functions/current-record.rhai
+assertionDefinitions:
+  current-record:
+    label: Published edition
+    description: Shows the edition number for a published requirement.
+    question: Which edition of the requirement is currently published in the demonstration registry?
+    semantics:
+      requirement: urn:demo:requirement:pakistan-requirement:current-record:v1
+      kind: criterion
+      evidenceType: urn:demo:evidence:pakistan-requirement:current-record
+      referenceFrameworks:
+        - urn:demo:framework:pakistan-requirement:v1
+    purpose: record-verification
+    grantCeiling:
+      authorities:
+        - organizational
+      actorKinds:
+        - human
+      valueOrigins:
+        - request
+      audiences:
+        - urn:demo:resource:pakistan-requirement:evidence
+    subjects:
+      - role: subject
+        selectors:
+          - breg-8-registry-11-requirement-12-by-reference
+    acquisition:
+      source: registry-status
+    derive:
+      derivation: current-record
+    outputs:
+      reference:
+        concept: urn:demo:evidence:pakistan-requirement:reference
+        type: bounded-identifier
+        prefix: PRR-
+        minimumBytes: 15
+        maximumBytes: 16
+      edition:
+        concept: urn:demo:evidence:pakistan-requirement:edition
+        type: bounded-integer
+        minimum: 1
+        maximum: 9007199254740991
+    validitySeconds: 300
+    subjectBinding: audience-scoped
+    representations:
+      - signed-jws
+    disclosureGuard:
+      families:
+        - urn:demo:disclosure-family:pakistan-requirement:record-status
+    fixtures: fixtures/current-record.yaml

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Public permit verifier · KE-015</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div class="demo-banner" role="note">
+      Synthetic demonstration. No real government affiliation and no real money.
+    </div>
+    <header class="site-header public-header">
+      <a class="brand" href="/verify.html" aria-label="Public permit verifier"
+        ><svg viewBox="0 0 48 48" aria-hidden="true">
+          <path
+            d="M24 3 43 12v11c0 12-7.8 19.1-19 22C12.8 42.1 5 35 5 23V12Z"
+          />
+          <path d="M14 24h20M24 14v20" /></svg
+        ><span
+          ><strong>Permit Check</strong
+          ><small>Inspector verification service · KE-015</small></span
+        ></a
+      >
+      <div class="actor-block">
+        <span id="actor"></span>
+        <form id="sign-out" method="post" action="/session/sign-out" hidden>
+          <button class="button-link" type="submit">Sign out</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="page-shell narrow-shell">
+      <p id="error" class="error" role="alert"></p>
+      <p id="status" class="notice" role="status" aria-live="polite"></p>
+      <section id="verifier" hidden>
+        <p class="eyebrow">Registry Evidence</p>
+        <h1>Verify a liquor permit</h1>
+        <p class="lead">
+          Check the current official status and the signed proof without seeing
+          the applicant's personal information. This local preview uses a
+          synthetic inspector sign-in. A production public verifier would run as
+          a separate relying-party service.
+        </p>
+        <form id="verify-form" class="verify-search">
+          <label for="verify-reference">Permit reference</label>
+          <div>
+            <input
+              id="verify-reference"
+              name="ref"
+              placeholder="NCC-LP-2026-000001"
+              maxlength="32"
+              required
+            /><button type="submit">Verify permit</button>
+          </div>
+        </form>
+        <section
+          id="verification-result"
+          class="verification-result"
+          aria-live="polite"
+        ></section>
+      </section>
+    </main>
+    <footer>Public cryptographic reference view · Synthetic data only</footer>
+  </body>
+</html>

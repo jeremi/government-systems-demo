@@ -1,0 +1,153 @@
+# yaml-language-server: $schema=https://id.registrystack.org/schemas/rstack/dev/dev.v1alpha1.schema.json
+apiVersion: id.registrystack.org/formats/rstack/dev/v1alpha1
+kind: RStackDev
+issuer: run
+audiences:
+  requirements: urn:demo:pakistan:requirements
+  casework: urn:demo:pakistan:casework
+  evidence: urn:demo:resource:pakistan-requirement:evidence
+people:
+  requirement-seeder:
+    subject: requirement-seeder
+    client: requirement-seeder
+    roles: [requirement-seeder]
+    claims:
+      breg:
+        jurisdictions: [PK-ICT, PK-PB]
+  editor:
+    subject: editor
+    client: requirement-editor
+    roles: [editor]
+    claims:
+      breg:
+        jurisdictions: [PK-ICT]
+    purposes:
+      breg: requirement-maintenance
+  reviewer:
+    subject: reviewer
+    client: requirement-reviewer
+    roles: [reviewer]
+    claims:
+      breg:
+        jurisdictions: [PK-ICT]
+    purposes:
+      breg: requirement-review
+  validator:
+    subject: validator
+    client: requirement-validator
+    roles: [validator]
+    claims:
+      breg:
+        jurisdictions: [PK-ICT]
+    purposes:
+      breg: requirement-review
+  partner:
+    subject: partner
+    client: programme-partner
+    roles: [partner]
+    claims:
+      breg:
+        jurisdictions: [PK-ICT, PK-PB]
+      evidence:
+        evidence_audience: urn:demo:resource:pakistan-requirement:evidence
+    purposes:
+      breg: programme-delivery
+  outside-partner:
+    subject: outside-partner
+    client: programme-partner
+    roles: [partner]
+    claims:
+      breg:
+        jurisdictions: [PK-PB]
+      evidence:
+        evidence_audience: urn:demo:resource:pakistan-requirement:evidence
+    purposes:
+      breg: programme-delivery
+  evidence-source:
+    subject: evidence-source
+    client: evidence-source
+    roles: [evidence-source]
+    claims:
+      breg:
+        jurisdictions: [PK-ICT, PK-PB]
+    purposes:
+      breg: evidence-source-read
+  administrator:
+    subject: administrator
+    client: requirement-administrator
+    roles: [administrator]
+  producer:
+    subject: requirement-review-producer
+    client: review-producer
+    roles: [requester]
+  context-status:
+    subject: context-status
+    client: casework-status
+    roles: [review-status]
+    purposes:
+      breg: requirement-review
+journeyFile: dev-journeys.yaml
+bindings:
+  bregReviewAuthority:
+    id: casework
+    producer: requirements
+    identity: producer
+    runIssuerBinding:
+      producer:
+        expectedIssuer: https://identity.requirements.example.test
+        expectedProfile: requester
+        expectedSubject: requirement-review-producer
+      initiator:
+        expectedIssuer: https://identity.requirements.example.test
+        trust: run-test-people
+  caseworkContextProvider:
+    id: requirements
+    identity: context-status
+    action: correct-published-requirement
+  evidenceSource:
+    connection: registry
+    identity: evidence-source
+preview:
+  page: /
+  actors:
+    editor:
+      breg:
+        get:
+          [
+            /v1/records/requirements,
+            "/v1/records/requirements/{recordId}",
+            "/v1/proposals/{recordId}",
+          ]
+        post:
+          [
+            /v1/actions/correct-published-requirement/proposals,
+            "/v1/proposals/{recordId}/submit",
+          ]
+    reviewer:
+      casework:
+        get:
+          [
+            /v1/review-tasks,
+            "/v1/review-tasks/{taskId}",
+            "/v1/review-tasks/{taskId}/context",
+          ]
+        post:
+          [
+            "/v1/review-tasks/{taskId}/claim",
+            "/v1/review-tasks/{taskId}/decisions",
+          ]
+    validator:
+      casework:
+        get:
+          [
+            /v1/review-tasks,
+            "/v1/review-tasks/{taskId}",
+            "/v1/review-tasks/{taskId}/context",
+          ]
+        post:
+          [
+            "/v1/review-tasks/{taskId}/claim",
+            "/v1/review-tasks/{taskId}/decisions",
+          ]
+    partner: {}
+    outside-partner: {}

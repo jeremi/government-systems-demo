@@ -1,0 +1,86 @@
+apiVersion: id.registrystack.org/formats/casework/project/v1
+kind: CaseworkProject
+project:
+  id: nairobi-liquor-inspection
+  version: "1"
+accessProfiles:
+  reviewer:
+    principalClaim: sub
+    requiredScopes: [registry:permit:review]
+    actsAs: staff
+  administrator:
+    principalClaim: sub
+    requiredScopes: [casework:permit:admin]
+    actsAs: administrator
+  requester:
+    principalClaim: sub
+    requiredScopes: [casework:permit:request]
+    actsAs: requester
+  supervisor:
+    principalClaim: sub
+    requiredScopes: [casework:permit:supervise]
+    actsAs: supervisor
+queues:
+  permit-applications:
+    label: Nairobi liquor permit inspections
+contextProviders:
+  permit-application-context:
+    capabilities: [human-display, service-status]
+    sourceNamespace: nairobi-permits
+    deploymentRef: permit-application-context
+    serviceProfiles:
+      service-status: casework-review-status
+reviewPolicies:
+  liquor-premises-inspection:
+    label: Liquor premises inspection
+    version: "1"
+    purpose: approval
+    context:
+      mode: current-source
+      provider: permit-application-context
+      contract:
+        id: urn:registry:breg:review-context:nairobi-liquorpay:apply-for-permit:permit-application-context
+        revision: sha256:5980c881aa16465388c4744447472a0f6d597937a8fbf76c4a58b81e956ecd01
+        schemaDigest: sha256:34d884b8daa8c333041179dd07bbd61612bdad1b316db02d20e315ef7dce2d48
+    stages:
+      - id: inspection
+        label: Premises inspection
+        queue: permit-applications
+        decidingProfiles: [reviewer]
+        excludeInitiator: true
+        requiredApprovals: 1
+    clocks: [statutory-review-deadline]
+    retention:
+      terminalRetentionDays: 30
+      accountabilityRetentionDays: 365
+    displaySchema:
+      $ref: schemas/permit-application.schema.json
+    outcomes:
+      approved:
+        label: Approve and generate fee bill
+        settlement: approved
+        reasonRequired: false
+        publicReason: optional
+      rejected:
+        label: Reject application
+        settlement: rejected
+        reasonRequired: true
+        publicReason: required
+trustedProducers:
+  nairobi-permits:
+    profile: requester
+    issuer: https://identity.nairobi-permits.example.test
+    subject: nairobi-permits-review-producer
+    trustedInitiatorIssuer: https://identity.nairobi-permits.example.test
+    trustedInitiatorPrincipalClaim: sub
+    sourceNamespaces: [nairobi-permits]
+    reviewPolicies: [liquor-premises-inspection]
+    retention:
+      receiptRetentionDays: 30
+clocks:
+  statutory-review-deadline:
+    type: subject
+    anchor:
+      type: request-accepted
+    after:
+      days: 14

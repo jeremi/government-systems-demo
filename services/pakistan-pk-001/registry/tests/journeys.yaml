@@ -1,0 +1,141 @@
+# yaml-language-server: $schema=https://id.registrystack.org/schemas/breg/journeys/journeys.v1.schema.json
+apiVersion: id.registrystack.org/formats/breg/journeys/v1
+kind: BRegJourneys
+journeys:
+  - id: published-regulatory-requirement
+    steps:
+      - id: seeder-creates-published-requirement
+        actor: requirement-seeder
+        recordType: requirement
+        accessProfile: requirement-seeder
+        claims:
+          principal: requirement-seeder
+          scopes: [registry:requirements:seed]
+          actorKind: service
+          requesterClient: requirement-seeder
+          directClaims:
+            jurisdictions: [PK-ICT, PK-PB]
+        request:
+          type: create
+          data:
+            reference: PRR-ICT-RLCO-001
+            jurisdiction: PK-ICT
+            instrument-type: licence
+            sector: food-safety
+            issuing-agency: Islamabad Capital Territory Administration
+            title: Commercial Food Premises Operating Licence
+            summary: Authorises commercial food premises to operate in Islamabad Capital Territory.
+            edition: 1
+            effective-date: 2024-03-01
+            publication-status: published
+            legal-basis: Pure Food Ordinance 1960
+            gazette-reference: SRO-114(I)/2024
+            compliance-fee-pkr: 25000
+            statutory-sla-days: 15
+            last-change-reason: Initial publication
+        expect:
+          outcome: success
+          status: 201
+          fields:
+            reference: PRR-ICT-RLCO-001
+            gazette-reference: SRO-114(I)/2024
+            edition: 1
+        capture: requirement
+      - id: seeder-creates-unpublished-requirement
+        actor: requirement-seeder
+        recordType: requirement
+        accessProfile: requirement-seeder
+        claims:
+          principal: requirement-seeder
+          scopes: [registry:requirements:seed]
+          actorKind: service
+          requesterClient: requirement-seeder
+          directClaims:
+            jurisdictions: [PK-ICT, PK-PB]
+        request:
+          type: create
+          data:
+            reference: PRR-ICT-RLCO-998
+            jurisdiction: PK-ICT
+            instrument-type: licence
+            sector: food-safety
+            issuing-agency: Islamabad Capital Territory Administration
+            title: Draft regulatory requirement
+            summary: This synthetic draft must remain concealed from delivery partners.
+            edition: 2
+            effective-date: 2026-01-01
+            publication-status: draft
+            legal-basis: Pure Food Ordinance 1960
+            gazette-reference: SRO-998(I)/2026
+            compliance-fee-pkr: 25000
+            statutory-sla-days: 15
+            last-change-reason: Draft amendment
+        expect:
+          outcome: success
+          status: 201
+      - id: partner-reads-published-edition
+        actor: partner
+        recordType: requirement
+        accessProfile: partner-reader
+        claims:
+          principal: partner
+          purpose: programme-delivery
+          scopes: [registry:requirements:read]
+          actorKind: human
+          requesterClient: programme-partner
+          directClaims:
+            jurisdictions: [PK-ICT, PK-PB]
+        request:
+          type: lookup
+          selector: by-reference
+          values:
+            reference: PRR-ICT-RLCO-001
+        expect:
+          outcome: success
+          status: 200
+          fields:
+            reference: PRR-ICT-RLCO-001
+            gazette-reference: SRO-114(I)/2024
+            edition: 1
+      - id: partner-cannot-resolve-unpublished-reference
+        actor: partner
+        recordType: requirement
+        accessProfile: partner-reader
+        claims:
+          principal: partner
+          purpose: programme-delivery
+          scopes: [registry:requirements:read]
+          actorKind: human
+          requesterClient: programme-partner
+          directClaims:
+            jurisdictions: [PK-ICT, PK-PB]
+        request:
+          type: lookup
+          selector: by-reference
+          values:
+            reference: PRR-ICT-RLCO-998
+        expect:
+          outcome: refusal
+          status: 404
+          problemCode: lookup.unresolved
+      - id: punjab-partner-cannot-resolve-islamabad-reference
+        actor: outside-partner
+        recordType: requirement
+        accessProfile: partner-reader
+        claims:
+          principal: outside-partner
+          purpose: programme-delivery
+          scopes: [registry:requirements:read]
+          actorKind: human
+          requesterClient: programme-partner
+          directClaims:
+            jurisdictions: [PK-PB]
+        request:
+          type: lookup
+          selector: by-reference
+          values:
+            reference: PRR-ICT-RLCO-001
+        expect:
+          outcome: refusal
+          status: 404
+          problemCode: lookup.unresolved

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:demo:schema:nairobi-permit:public-fields:v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "permitReference",
+    "businessName",
+    "ubpReference",
+    "category",
+    "office",
+    "status",
+    "validFrom",
+    "validUntil",
+    "revocationReason"
+  ],
+  "properties": {
+    "permitReference": { "type": "string", "minLength": 18, "maxLength": 64 },
+    "businessName": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "ubpReference": { "type": "string", "minLength": 8, "maxLength": 32 },
+    "category": {
+      "type": "string",
+      "enum": [
+        "general-retail",
+        "restaurant-hotel",
+        "supermarket-off",
+        "temporary-event"
+      ]
+    },
+    "office": { "type": "string", "enum": ["westlands", "starehe", "langata"] },
+    "status": {
+      "type": "string",
+      "enum": ["approved-awaiting-payment", "issued", "revoked"]
+    },
+    "validFrom": { "type": "string", "minLength": 0, "maxLength": 10 },
+    "validUntil": { "type": "string", "minLength": 0, "maxLength": 10 },
+    "revocationReason": { "type": "string", "minLength": 0, "maxLength": 500 }
+  }
+}

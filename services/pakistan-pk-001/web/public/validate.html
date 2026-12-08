@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AKTU validation · Pakistan Registry</title>
+    <link rel="stylesheet" href="/service.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div class="demo-banner">
+      Synthetic Registry Stack demonstration. Not an official Government of
+      Pakistan service.
+    </div>
+    <header class="site-header">
+      <a class="brand" href="/"
+        ><span class="brand-mark">PR</span
+        ><span>Pakistan Regulatory<br />Requirements Registry</span></a
+      >
+      <div class="session">
+        <span id="actor"></span>
+        <form action="/session/sign-out" method="post">
+          <button class="link-button" type="submit">Sign out</button>
+        </form>
+      </div>
+    </header>
+    <main id="main">
+      <p class="eyebrow">Stage 2 of 2</p>
+      <h1>AKTU publication validation</h1>
+      <p class="lede">
+        Validate the Gazette citation and publication fields. A person who
+        completed technical review cannot claim this stage.
+      </p>
+      <p id="message" role="alert"></p>
+      <button id="refresh-tasks" class="secondary" type="button">
+        Refresh inbox
+      </button>
+      <p id="empty-inbox" class="empty" hidden>
+        No eligible validation is waiting.
+      </p>
+      <section id="tasks" class="tasks"></section>
+    </main>
+    <footer>Pakistan PK-001 · Synthetic demonstration data</footer>
+  </body>
+</html>

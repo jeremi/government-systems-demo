@@ -1,0 +1,57 @@
+# Building Digital Systems for Government
+
+Reference projects for the 10 December 2026 System Integrator session.
+
+**Synthetic demo.** The people, sample records, fees, references, and payment receipts are for training. No real money moves. The examples make no claim of government affiliation or current legal requirements.
+
+Two services use the same Registry Stack binaries. [Nairobi LiquorPay](services/nairobi-ke-015) follows an applicant from a liquor permit review to a synthetic fee payment and a signed permit status. [Pakistan Regulatory Registry](services/pakistan-pk-001) lets a delivery partner read published requirements while a proposed change goes through two independent approvals.
+
+Start with each service's `service.yaml` to see its Registry Stack products, roles, and functions.
+
+## Run locally
+
+Install Node.js 24, Docker, uv, Python 3.11–3.14, curl, Git, and jq. Install [Registry Stack v0.55.1](https://github.com/registrystack/registry-stack/releases/tag/v0.55.1) and the four components below. The exact public SDK pin is in [package.json](package.json). The first run downloads the npm and Python dependencies and the dev runner's PostgreSQL image. See the [Registry Stack installation guide](https://docs.registrystack.org/tutorials/first-breg/#install-registry-stack).
+
+```sh
+rstack install breg casework evidence session
+```
+
+From this checkout's root, start either or both services.
+
+```sh
+"$PWD/scripts/start-nairobi.sh"
+"$PWD/scripts/start-pakistan.sh"
+```
+
+Open the reported application address. Nairobi also lists its Session sign-in links. Repeat a start command to see the running service's address. The scripts store local state in the ignored `.runtime/` directory. Synthetic sign-in, signing, and payment credentials use owner-only local files.
+
+## Try the two journeys
+
+### Nairobi LiquorPay · KE-015
+
+1. Use the eSignet applicant stand-in and select **applicant-one**. Inspect the existing permits and submit a new application for Westlands.
+2. Sign in at the officer desk as **westlands-reviewer**. Open the application, complete the four inspection checks, and approve it for payment.
+3. Return as the applicant and open the hosted checkout. Try **Decline** or **Cancel**, then retry and select **Pay**. The portal checks the payment with the simulator and shows a receipt and permit card.
+4. Follow the card's QR link and choose the synthetic inspector. Verify the signed status. Sign in separately as **compliance-revoker** to record a reason and revoke the permit. Refresh the verifier to see the signed revocation.
+
+### Pakistan Regulatory Registry · PK-001
+
+1. Open the catalog as the synthetic delivery partner. Filter by jurisdiction, instrument or sector, download CSV or JSON, and verify a signed edition.
+2. As **editor**, propose an amendment and include a Gazette citation. Open the same requirement as the partner to see the currently published edition.
+3. Approve the technical review as **reviewer**. Try the validation desk as that same reviewer to see the separation-of-duties refusal.
+4. Approve as **validator**. Return to the catalog to verify the replacement edition.
+
+## Verify and stop
+
+Install ShellCheck and shfmt for script checks. Install Chromium once using the pinned Playwright package. Stop the interactive demo to free the payment simulator's port. The suite creates its own development state and prints the command receipts and results.
+
+```sh
+npm ci --prefix "$PWD" --ignore-scripts
+npm exec --prefix "$PWD" -- playwright install chromium
+"$PWD/scripts/stop-all.sh"
+"$PWD/scripts/verify-all.sh"
+```
+
+After editing a service's function inventory, regenerate its Session functions block with `scripts/sync-session-functions.sh` followed by the service directory name. The suite writes fresh browser captures alongside its receipts. To refresh the gallery, set `DEMO_SCREENSHOTS` to the absolute `docs/screenshots` directory when running the suite.
+
+[Architecture and trust boundaries](docs/architecture.md) · [RFP clause coverage](docs/rfp-scope-matrix.md) · [Browser captures](docs/screenshots)

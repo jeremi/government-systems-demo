@@ -1,0 +1,21 @@
+apiVersion: id.registrystack.org/formats/evidence/target-authority/v1alpha1
+kind: EvidenceTargetAuthority
+target: local
+project: pakistan-requirement
+accessProfiles:
+  local-service:
+    authority: organizational
+    actorKind: human
+    requesterTags:
+      - local-service
+    grants:
+      - definition: current-record
+        purpose: record-verification
+        audienceFrom: authenticated-requester
+        representations:
+          - signed-jws
+        subjectBinding: audience-scoped
+        subjects:
+          - role: subject
+            lookup: breg-8-registry-11-requirement-12-by-reference
+            valueOrigin: request

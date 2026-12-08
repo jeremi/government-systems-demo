@@ -1,0 +1,74 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "business-name": {
+      "maxLength": 160,
+      "minLength": 1,
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "general-retail",
+        "restaurant-hotel",
+        "supermarket-off",
+        "temporary-event"
+      ],
+      "maxLength": 16,
+      "type": "string"
+    },
+    "office": {
+      "enum": [
+        "westlands",
+        "starehe",
+        "langata"
+      ],
+      "maxLength": 9,
+      "type": "string"
+    },
+    "permit-reference": {
+      "maxLength": 64,
+      "minLength": 18,
+      "type": "string"
+    },
+    "revocation-reason": {
+      "maxLength": 500,
+      "minLength": 1,
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "approved-awaiting-payment",
+        "issued",
+        "revoked"
+      ],
+      "maxLength": 25,
+      "type": "string"
+    },
+    "ubp-reference": {
+      "maxLength": 32,
+      "minLength": 8,
+      "type": "string"
+    },
+    "valid-from": {
+      "format": "date",
+      "maxLength": 10,
+      "minLength": 10,
+      "type": "string"
+    },
+    "valid-until": {
+      "format": "date",
+      "maxLength": 10,
+      "minLength": 10,
+      "type": "string"
+    }
+  },
+  "required": [
+    "business-name",
+    "category",
+    "office",
+    "permit-reference",
+    "status",
+    "ubp-reference"
+  ],
+  "type": "object"
+}

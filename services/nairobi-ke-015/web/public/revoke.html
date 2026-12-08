@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Compliance desk · KE-015</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div class="demo-banner" role="note">
+      Synthetic demonstration. No real government affiliation and no real money.
+    </div>
+    <header class="site-header">
+      <a
+        class="brand"
+        href="/revoke.html"
+        aria-label="LiquorPay compliance desk"
+        ><svg viewBox="0 0 48 48" aria-hidden="true">
+          <path
+            d="M24 3 43 12v11c0 12-7.8 19.1-19 22C12.8 42.1 5 35 5 23V12Z"
+          />
+          <path d="M14 24h20M24 14v20" /></svg
+        ><span
+          ><strong>LiquorPay</strong
+          ><small>Compliance service · KE-015</small></span
+        ></a
+      >
+      <div class="actor-block">
+        <span id="actor"></span>
+        <form id="sign-out" method="post" action="/session/sign-out" hidden>
+          <button class="button-link" type="submit">Sign out</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="page-shell narrow-shell">
+      <p id="error" class="error" role="alert"></p>
+      <p id="status" class="notice" role="status" aria-live="polite"></p>
+      <section id="revoker" hidden>
+        <p class="eyebrow">Compliance action</p>
+        <h1>Revoke an issued permit</h1>
+        <p class="lead">
+          This action immediately changes the signed public verification result.
+          Only permits in your sub-county can be changed.
+        </p>
+        <form id="revoke-form" class="form-panel">
+          <div class="field">
+            <label for="revoke-reference">Permit reference</label
+            ><input
+              id="revoke-reference"
+              name="permitRef"
+              placeholder="NCC-LP-2026-000001"
+              maxlength="32"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="revocation-category">Revocation category</label
+            ><select
+              id="revocation-category"
+              name="revocationCategory"
+              required
+            >
+              <option value="">Select a category</option>
+              <option value="licensing-breach">Licensing breach</option>
+              <option value="public-safety">Public safety</option>
+              <option value="non-payment">Non-payment</option>
+              <option value="court-order">Court order</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="revocation-reason">Public reason</label
+            ><textarea
+              id="revocation-reason"
+              name="revocationReason"
+              maxlength="500"
+              required
+            ></textarea
+            ><small>This reason appears in the public permit verifier.</small>
+          </div>
+          <div class="warning-panel">
+            <strong>Before you continue</strong>
+            <p>
+              The permit holder and public verifiers will see the new status
+              immediately. The registry keeps the action history.
+            </p>
+          </div>
+          <button id="revoke-submit" class="button-danger" type="submit">
+            Revoke permit
+          </button>
+        </form>
+      </section>
+    </main>
+    <footer>Authorised compliance reference view · Synthetic data only</footer>
+  </body>
+</html>

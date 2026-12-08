@@ -1,0 +1,147 @@
+# yaml-language-server: $schema=https://id.registrystack.org/schemas/rstack/dev/dev.v1alpha1.schema.json
+apiVersion: id.registrystack.org/formats/rstack/dev/v1alpha1
+kind: RStackDev
+issuer: run
+audiences:
+  permits: urn:example:nairobi:permits
+  casework: urn:example:nairobi:permit-review
+  evidence: urn:demo:resource:nairobi-permit:evidence
+people:
+  applicant-one:
+    subject: applicant-one
+    client: permit-applicant
+    roles: [applicant]
+  applicant-two:
+    subject: applicant-two
+    client: permit-applicant
+    roles: [applicant]
+  westlands-reviewer:
+    subject: westlands-reviewer
+    client: permit-reviewer
+    roles: [reviewer]
+    claims:
+      breg:
+        registry_office: westlands
+  starehe-reviewer:
+    subject: starehe-reviewer
+    client: permit-reviewer
+    roles: [reviewer]
+    claims:
+      breg:
+        registry_office: starehe
+  compliance-revoker:
+    subject: compliance-revoker
+    client: permit-revoker
+    roles: [revoker]
+    claims:
+      breg:
+        registry_office: westlands
+  inspector:
+    subject: public-inspector
+    client: permit-inspector
+    roles: [inspector]
+    claims:
+      evidence:
+        evidence_audience: urn:demo:resource:nairobi-permit:evidence
+  administrator:
+    subject: directory-administrator
+    client: permit-workbench
+    roles: [administrator]
+  requester:
+    subject: nairobi-permits-review-producer
+    client: review-producer
+    roles: [requester]
+  context-status:
+    subject: casework-context-status
+    client: casework-service
+    roles: [context-status]
+  demo-seeder:
+    subject: liquorpay-demo-seeder
+    client: liquorpay-demo-seeder
+    roles: [demo-seeder]
+    purposes:
+      breg: synthetic-seeding
+  evidence-source:
+    subject: evidence-source
+    client: evidence-source
+    roles: [evidence-source]
+    purposes:
+      breg: evidence-source-read
+schemaTestPeople:
+  applicant-record-boundary:
+    seed-due-permit: demo-seeder
+    owner-can-read-permit: applicant-one
+    other-applicant-cannot-read-permit: applicant-two
+journeyFile: dev-journeys.yaml
+bindings:
+  bregReviewAuthority:
+    id: casework
+    producer: nairobi-permits
+    identity: requester
+    runIssuerBinding:
+      producer:
+        expectedIssuer: https://identity.nairobi-permits.example.test
+        expectedProfile: requester
+        expectedSubject: nairobi-permits-review-producer
+      initiator:
+        expectedIssuer: https://identity.nairobi-permits.example.test
+        trust: run-test-people
+  caseworkContextProvider:
+    id: permit-application-context
+    identity: context-status
+    action: apply-for-permit
+  evidenceSource:
+    connection: registry
+    identity: evidence-source
+connections:
+  payment-gateway:
+    host: 127.0.0.1
+    port: 8008
+preview:
+  page: /
+  secrets:
+    payment-gateway-token: secret:file/payment-gateway-token
+  actors:
+    applicant-one:
+      breg:
+        get:
+          [
+            /v1/records/permits,
+            /v1/records/fee-bills,
+            "/v1/proposals/{recordId}",
+          ]
+        post: [/v1/actions/apply-for-permit/proposals]
+    applicant-two:
+      breg:
+        get:
+          [
+            /v1/records/permits,
+            /v1/records/fee-bills,
+            "/v1/proposals/{recordId}",
+          ]
+        post: [/v1/actions/apply-for-permit/proposals]
+    westlands-reviewer:
+      casework:
+        get: [/v1/review-tasks, "/v1/review-tasks/{taskId}/context"]
+        post:
+          [
+            "/v1/review-tasks/{taskId}/claim",
+            "/v1/review-tasks/{taskId}/decisions",
+          ]
+    starehe-reviewer:
+      casework:
+        get: [/v1/review-tasks, "/v1/review-tasks/{taskId}/context"]
+        post:
+          [
+            "/v1/review-tasks/{taskId}/claim",
+            "/v1/review-tasks/{taskId}/decisions",
+          ]
+    compliance-revoker:
+      breg:
+        get: [/v1/records/permits]
+        post:
+          [
+            /v1/actions/revoke-permit/target-conditions,
+            /v1/actions/revoke-permit,
+          ]
+    inspector: {}

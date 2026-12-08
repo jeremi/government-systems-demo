@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pakistan Regulatory Requirements Registry</title>
+    <link rel="stylesheet" href="/service.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div class="demo-banner">
+      Synthetic Registry Stack demonstration. Not an official Government of
+      Pakistan service.
+    </div>
+    <header class="site-header">
+      <a class="brand" href="/"
+        ><span class="brand-mark">PR</span
+        ><span>Pakistan Regulatory<br />Requirements Registry</span></a
+      >
+      <div class="session">
+        <span id="actor"></span>
+        <form action="/session/sign-out" method="post">
+          <button class="link-button" type="submit">Sign out</button>
+        </form>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <p class="eyebrow">Federal and provincial requirements</p>
+        <h1>Find the rule before you apply</h1>
+        <p>
+          Search current, gazetted regulatory requirements. Every result is
+          scoped to your authorised jurisdictions and shows the edition in
+          force.
+        </p>
+      </section>
+      <p id="message" role="alert"></p>
+      <form id="catalog-filters" class="filter-panel">
+        <label class="search-field"
+          >Search requirements<input
+            name="query"
+            type="search"
+            placeholder="Title, agency, legal basis or Gazette reference"
+        /></label>
+        <label
+          >Jurisdiction<select name="jurisdiction">
+            <option value="">All available</option>
+            <option value="PK-ICT">Islamabad Capital Territory</option>
+            <option value="PK-PB">Punjab</option>
+          </select></label
+        >
+        <label
+          >Instrument<select name="instrument">
+            <option value="">All instruments</option>
+            <option value="licence">Licence</option>
+            <option value="registration">Registration</option>
+            <option value="noc">NOC</option>
+            <option value="permit">Permit</option>
+          </select></label
+        >
+        <label
+          >Sector<select name="sector">
+            <option value="">All sectors</option>
+            <option value="food-safety">Food safety</option>
+            <option value="digital-economy">Digital economy</option>
+            <option value="environment">Environment</option>
+            <option value="pharmaceuticals">Pharmaceuticals</option>
+            <option value="industrial-safety">Industrial safety</option>
+            <option value="retail-trade">Retail trade</option>
+          </select></label
+        >
+        <div class="actions">
+          <button type="submit">Apply filters</button
+          ><button id="clear-filters" class="secondary" type="button">
+            Clear
+          </button>
+        </div>
+      </form>
+      <div class="result-heading">
+        <h2 id="catalog-count">Published requirements</h2>
+        <div class="actions">
+          <button id="export-csv" class="secondary" type="button">
+            Download accessible CSV</button
+          ><button id="export-json" class="secondary" type="button">
+            Download accessible JSON
+          </button>
+        </div>
+      </div>
+      <section
+        id="catalog-results"
+        class="catalog"
+        aria-live="polite"
+      ></section>
+    </main>
+    <footer>
+      Pakistan PK-001 · Synthetic demonstration data · No external services are
+      contacted
+    </footer>
+  </body>
+</html>

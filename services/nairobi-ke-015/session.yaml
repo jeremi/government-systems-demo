@@ -1,0 +1,187 @@
+apiVersion: id.registrystack.org/formats/platform/session-runtime/v1alpha1
+kind: PlatformSessionRuntimeConfig
+secretProviders:
+  file:
+    root: .generated/secrets
+personAudience: urn:example:nairobi:permits
+modules:
+  - id: permits
+    product: breg
+    prefix: /registry/permits/
+    audience: urn:example:nairobi:permits
+    signIns: [esignet-applicant, revoker]
+    upstream:
+      cluster: breg
+      prefixRewrite: /
+  - id: casework
+    product: casework
+    prefix: /registry/casework/
+    audience: urn:example:nairobi:permit-review
+    signIns: [reviewer]
+    upstream:
+      cluster: casework
+      prefixRewrite: /
+    sourceReads:
+      sourceAudience: urn:example:nairobi:permits
+      sourceProfiles:
+        reviewer: permit-reviewer
+      upstream: breg
+  - id: evidence
+    product: evidence
+    prefix: /registry/evidence/
+    audience: urn:demo:resource:nairobi-permit:evidence
+    signIns: [inspector]
+    upstream:
+      cluster: evidence
+      prefixRewrite: /
+pages:
+  - prefix: /
+    signIn: esignet-applicant
+    upstream:
+      cluster: preview
+      prefixRewrite: /
+  - prefix: /review.html
+    signIn: reviewer
+    upstream:
+      cluster: preview
+  - prefix: /revoke.html
+    signIn: revoker
+    upstream:
+      cluster: preview
+  - prefix: /verify.html
+    signIn: inspector
+    upstream:
+      cluster: preview
+signIns:
+  esignet-applicant:
+    clientId: permit-applicant-pages
+    clientSigningKeyRef: secret:file/esignet-applicant-key
+    scopes: []
+    identityProvider:
+      id: https://applicant-id.example.invalid
+      authorization: https://applicant-id.example.invalid/authorize
+      token: https://applicant-id.example.invalid/token
+      jwks: https://applicant-id.example.invalid/jwks
+    productTokens:
+      clientId: permit-applicant
+      signingKeyRef: secret:file/applicant-product-exchange-key
+      scopes: [registry:permit:apply]
+  reviewer:
+    clientId: permit-reviewer-pages
+    clientSigningKeyRef: secret:file/reviewer-sign-in-key
+    scopes: []
+    identityProvider:
+      id: https://reviewer-id.example.invalid
+      authorization: https://reviewer-id.example.invalid/authorize
+      token: https://reviewer-id.example.invalid/token
+      jwks: https://reviewer-id.example.invalid/jwks
+    productTokens:
+      clientId: permit-reviewer
+      signingKeyRef: secret:file/reviewer-product-exchange-key
+      scopes: [registry:permit:review]
+  revoker:
+    clientId: permit-revoker-pages
+    clientSigningKeyRef: secret:file/revoker-sign-in-key
+    scopes: []
+    identityProvider:
+      id: https://revoker-id.example.invalid
+      authorization: https://revoker-id.example.invalid/authorize
+      token: https://revoker-id.example.invalid/token
+      jwks: https://revoker-id.example.invalid/jwks
+    productTokens:
+      clientId: permit-revoker
+      signingKeyRef: secret:file/revoker-product-exchange-key
+      scopes: [registry:permit:revoke]
+  inspector:
+    clientId: permit-inspector-pages
+    clientSigningKeyRef: secret:file/inspector-sign-in-key
+    scopes: []
+    identityProvider:
+      id: https://inspector-id.example.invalid
+      authorization: https://inspector-id.example.invalid/authorize
+      token: https://inspector-id.example.invalid/token
+      jwks: https://inspector-id.example.invalid/jwks
+    productTokens:
+      clientId: permit-inspector
+      signingKeyRef: secret:file/inspector-product-exchange-key
+      scopes: [evidence:request]
+me:
+  claims: [sub]
+functions:
+  serviceId: nairobi-ke-015
+  declarationDigest: sha256:61d242ffa4ae4d3c26e063b89367ca5dc534fb31e506b6fe4c25954e3cdf362d
+  passes:
+    perSession: 16
+    perFunction: 64
+    total: 1024
+  serviceCallsPerPerson:
+    requestsPerMinute: 120
+    burst: 30
+  serviceIdentities:
+    - role: payment-recorder
+      clientId: nairobi-ke-015-functions-payment-recorder
+      signingKeyRef: secret:file/payment-recorder-function-key
+      requiredScopes:
+        permits:
+          - registry:payment:record
+  entries:
+    confirm-fee-payment:
+      asCaller:
+        - module: permits
+          product: permits
+      asService:
+        products:
+          - module: permits
+            product: permits
+        role: payment-recorder
+      callers:
+        page:
+          signIns:
+            - esignet-applicant
+      prefix: /api/functions/confirm-fee-payment
+      timeoutSeconds: 20
+    permit-dashboard:
+      asCaller:
+        - module: permits
+          product: permits
+      callers:
+        page:
+          signIns:
+            - esignet-applicant
+      prefix: /api/functions/permit-dashboard
+      timeoutSeconds: 10
+    start-fee-payment:
+      asCaller:
+        - module: permits
+          product: permits
+      asService:
+        products:
+          - module: permits
+            product: permits
+        role: payment-recorder
+      callers:
+        page:
+          signIns:
+            - esignet-applicant
+      prefix: /api/functions/start-fee-payment
+      timeoutSeconds: 20
+    submit-permit-application:
+      asCaller:
+        - module: permits
+          product: permits
+      callers:
+        page:
+          signIns:
+            - esignet-applicant
+      prefix: /api/functions/submit-permit-application
+      timeoutSeconds: 10
+    verify-permit-qr:
+      asCaller:
+        - module: evidence
+          product: evidence
+      callers:
+        page:
+          signIns:
+            - inspector
+      prefix: /api/functions/verify-permit-qr
+      timeoutSeconds: 10

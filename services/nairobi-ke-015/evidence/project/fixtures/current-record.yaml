@@ -1,0 +1,157 @@
+apiVersion: id.registrystack.org/formats/evidence/fixture/v1alpha1
+kind: EvidenceFixture
+syntheticOnly: true
+common:
+  observedAt: "2026-12-08T00:00:00Z"
+  selectors:
+    subject:
+      profile: breg-8-registry-6-permit-19-by-permit-reference
+      values:
+        permit-reference: NCC-LP-2026-000001
+cases:
+  - id: issued-permit
+    acquisition:
+      intercepts:
+        - { type: endpoint, endpoint: registry }
+        - { type: token-endpoint, endpoint: registry }
+      exchanges:
+        - request:
+            {
+              endpoint: registry,
+              tokenRequest: true,
+              method: POST,
+              path: /oauth2/token,
+            }
+          response:
+            status: 200
+            body:
+              {
+                access_token: synthetic-replay-token,
+                token_type: Bearer,
+                expires_in: 300,
+              }
+        - request:
+            endpoint: registry
+            method: POST
+            path: /v1/records/permits:lookup
+            query: "%24select=businessName%2Ccategory%2Coffice%2CpermitReference%2CrevocationReason%2Cstatus%2CubpReference%2CvalidFrom%2CvalidUntil&accessProfile=evidence-source"
+            headers: { accept: application/json }
+            body:
+              {
+                selector: by-permit-reference,
+                values: { permitReference: NCC-LP-2026-000001 },
+              }
+          response:
+            status: 200
+            headers: { content-type: application/json }
+            body:
+              data:
+                domainData:
+                  permitReference: NCC-LP-2026-000001
+                  businessName: Acacia Garden Restaurant
+                  ubpReference: UBP-2026-0012
+                  category: restaurant-hotel
+                  office: westlands
+                  status: issued
+                  validFrom: "2026-12-08"
+                  validUntil: "2027-12-08"
+                  revocationReason:
+    expected:
+      lookup: match
+      derivationRuns: true
+      signed: true
+      values:
+        urn:demo:evidence:nairobi-permit:public-fields:
+          form: reviewed-structured-value
+          schema: urn:demo:schema:nairobi-permit:public-fields:v1
+          fields:
+            permitReference: NCC-LP-2026-000001
+            businessName: Acacia Garden Restaurant
+            ubpReference: UBP-2026-0012
+            category: restaurant-hotel
+            office: westlands
+            status: issued
+            validFrom: "2026-12-08"
+            validUntil: "2027-12-08"
+            revocationReason: ""
+  - id: revoked-permit
+    acquisition:
+      intercepts:
+        - { type: endpoint, endpoint: registry }
+        - { type: token-endpoint, endpoint: registry }
+      exchanges:
+        - request:
+            {
+              endpoint: registry,
+              tokenRequest: true,
+              method: POST,
+              path: /oauth2/token,
+            }
+          response:
+            status: 200
+            body:
+              {
+                access_token: synthetic-replay-token,
+                token_type: Bearer,
+                expires_in: 300,
+              }
+        - request:
+            endpoint: registry
+            method: POST
+            path: /v1/records/permits:lookup
+            query: "%24select=businessName%2Ccategory%2Coffice%2CpermitReference%2CrevocationReason%2Cstatus%2CubpReference%2CvalidFrom%2CvalidUntil&accessProfile=evidence-source"
+            headers: { accept: application/json }
+            body:
+              {
+                selector: by-permit-reference,
+                values: { permitReference: NCC-LP-2026-000001 },
+              }
+          response:
+            status: 200
+            headers: { content-type: application/json }
+            body:
+              data:
+                domainData:
+                  permitReference: NCC-LP-2026-000001
+                  businessName: Acacia Garden Restaurant
+                  ubpReference: UBP-2026-0012
+                  category: restaurant-hotel
+                  office: westlands
+                  status: revoked
+                  validFrom: "2026-12-08"
+                  validUntil: "2027-12-08"
+                  revocationReason: Public health order not met
+
+    expected:
+      lookup: match
+      derivationRuns: true
+      signed: true
+      values:
+        urn:demo:evidence:nairobi-permit:public-fields:
+          form: reviewed-structured-value
+          schema: urn:demo:schema:nairobi-permit:public-fields:v1
+          fields:
+            permitReference: NCC-LP-2026-000001
+            businessName: Acacia Garden Restaurant
+            ubpReference: UBP-2026-0012
+            category: restaurant-hotel
+            office: westlands
+            status: revoked
+            validFrom: "2026-12-08"
+            validUntil: "2027-12-08"
+            revocationReason: Public health order not met
+privacyExpectation:
+  evidenceContains:
+    - urn:demo:evidence:nairobi-permit:public-fields
+  evidenceExcludes:
+    - applicant-one
+    - A000000001B
+    - "+254700000001"
+    - FIRE-PRIVATE-001
+    - HEALTH-PRIVATE-001
+  diagnosticsExclude:
+    - applicant-one
+    - A000000001B
+    - "+254700000001"
+    - FIRE-PRIVATE-001
+    - HEALTH-PRIVATE-001

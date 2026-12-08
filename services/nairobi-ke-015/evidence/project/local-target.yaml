@@ -1,0 +1,66 @@
+apiVersion: id.registrystack.org/formats/evidence/target/v1alpha1
+kind: EvidenceTarget
+id: local
+project: nairobi-permit
+package:
+  root: .generated/package
+authority: dev-authority.yaml
+service:
+  providerId: urn:demo:provider:nairobi-permit
+  issuer: urn:demo:issuer:nairobi-permit
+  publicOrigin: http://127.0.0.1:8080
+  trustDomain: urn:demo:trust:nairobi-permit
+listener:
+  bind: 127.0.0.1:8080
+  trustProxyIdentityHeaders: false
+authentication:
+  oidc:
+    issuers:
+      primary:
+        issuer: http://127.0.0.1:8082
+        audience: urn:demo:resource:nairobi-permit:evidence
+        algorithms:
+          - RS256
+        jwksSource:
+          type: uri
+          uri: http://127.0.0.1:8082/oauth2/jwks
+        maximumTokenLifetimeSeconds: 300
+    principalClaim: sub
+    requesterTagsClaim: evidence_tags
+    evidenceAudienceClaim: evidence_audience
+    requiredScopes:
+      - evidence:request
+connections:
+  registry:
+    endpoints:
+      registry:
+        origin: http://127.0.0.1:8081
+        authentication:
+          type: oauth2-private-key-jwt
+          tokenEndpoint: http://127.0.0.1:8082/oauth2/token
+          clientAssertionAudience: http://127.0.0.1:8082
+          clientIdRef: secret:file/breg-source-client-id
+          clientAssertionKeyRef: secret:file/breg-source-client-jwk
+          resource: urn:example:nairobi:permits
+          scope: registry:evidence:lookup
+          maximumCacheSeconds: 60
+secretProviders:
+  file:
+    root: .generated/secrets
+signer:
+  type: local-jwk
+  algorithm: ES256
+  privateKeyRef: secret:file/signing-p256-private-jwk
+  publicJwkFile: .generated/secrets/signing-p256-public.jwk.json
+subjectBinding:
+  secretRef: secret:file/subject-binding-hmac-key
+  keyVersion: 1
+audit:
+  path: .generated/audit/evidence.jsonl
+  hashKeyRef: secret:file/audit-hmac-key
+  hashKeyVersion: 1
+rateLimits:
+  requestsPerPrincipalPerMinute: 60
+  burstPerPrincipal: 16
+  failedSelectorAttemptsPerPrincipalAuthorityPerMinute: 10
+assuranceProfile: local

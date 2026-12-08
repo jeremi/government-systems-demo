@@ -1,0 +1,12 @@
+apiVersion: id.registrystack.org/formats/rstack/journeys/v1alpha1
+kind: RStackJourneys
+journeys:
+  - id: discover-authorized-definition
+    steps:
+      - id: discover
+        product: evidence
+        as: verifier
+        method: GET
+        path: /v1/evidence-definitions
+        expect:
+          status: 200

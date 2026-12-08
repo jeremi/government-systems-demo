@@ -1,0 +1,281 @@
+# yaml-language-server: $schema=https://id.registrystack.org/schemas/breg/journeys/v1.schema.json
+apiVersion: id.registrystack.org/formats/breg/journeys/v1
+kind: BRegJourneys
+journeys:
+  - id: guarded-liquorpay-payment
+    steps:
+      - id: seed-due-permit
+        action: seed-permit
+        accessProfile: demo-seeder
+        claims:
+          principal: liquorpay-demo-seeder
+          scopes: [registry:demo:seed]
+          purpose: synthetic-seeding
+          actorKind: service
+          requesterClient: liquorpay-demo-seeder
+          directClaims: { sub: liquorpay-demo-seeder }
+        request:
+          type: invoke
+          idempotencyKey: seed-due-permit
+          input: { variant: due, applicantId: applicant-one }
+        expect: { outcome: success, status: 200 }
+        captureResults:
+          permit: due-permit
+          bill: due-bill
+      - id: owner-can-read-permit
+        recordType: permit
+        accessProfile: permit-applicant
+        claims:
+          principal: applicant-one
+          scopes: [registry:permit:apply]
+          actorKind: human
+          requesterClient: permit-applicant
+          directClaims: { sub: applicant-one }
+        request:
+          type: get
+          recordCapture: due-permit
+        expect: { outcome: success, status: 200 }
+      - id: other-applicant-cannot-read-permit
+        recordType: permit
+        accessProfile: permit-applicant
+        claims:
+          principal: applicant-two
+          scopes: [registry:permit:apply]
+          actorKind: human
+          requesterClient: permit-applicant
+          directClaims: { sub: applicant-two }
+        request:
+          type: get
+          recordCapture: due-permit
+        expect:
+          { outcome: refusal, status: 404, problemCode: resource.not-found }
+      - id: capture-bind-condition
+        action: bind-payment-attempt
+        accessProfile: payment-recorder
+        claims:
+          principal: nairobi-ke-015-functions-payment-recorder
+          scopes: [registry:payment:record]
+          purpose: payment-processing
+          actorKind: service
+          requesterClient: nairobi-ke-015-functions-payment-recorder
+          directClaims: { sub: nairobi-ke-015-functions-payment-recorder }
+        request:
+          type: target-conditions
+          input:
+            billId: { recordCapture: due-bill }
+        expect: { outcome: success, status: 200 }
+        capture: initial-bill-condition
+      - id: citizen-cannot-bind-payment
+        action: bind-payment-attempt
+        accessProfile: payment-recorder
+        claims:
+          principal: applicant-one
+          scopes: []
+          actorKind: service
+          requesterClient: nairobi-ke-015-functions-payment-recorder
+          directClaims: { sub: applicant-one }
+        request:
+          type: invoke
+          idempotencyKey: citizen-bind-refused
+          preconditions:
+            billId: { conditionCapture: initial-bill-condition }
+          input:
+            billId: { recordCapture: due-bill }
+            nextAttemptCount: 1
+            transferRequestId: 00000000-0000-4000-8000-000000000101
+            requestId: r00000000001
+            wireBillId: b000000001
+        expect:
+          { outcome: refusal, status: 404, problemCode: resource.not-found }
+      - id: bind-payment
+        action: bind-payment-attempt
+        accessProfile: payment-recorder
+        claims:
+          principal: nairobi-ke-015-functions-payment-recorder
+          scopes: [registry:payment:record]
+          purpose: payment-processing
+          actorKind: service
+          requesterClient: nairobi-ke-015-functions-payment-recorder
+          directClaims: { sub: nairobi-ke-015-functions-payment-recorder }
+        request:
+          type: invoke
+          idempotencyKey: bind-payment
+          preconditions:
+            billId: { conditionCapture: initial-bill-condition }
+          input:
+            billId: { recordCapture: due-bill }
+            nextAttemptCount: 1
+            transferRequestId: 00000000-0000-4000-8000-000000000101
+            requestId: r00000000001
+            wireBillId: b000000001
+        expect: { outcome: success, status: 200 }
+      - id: capture-failed-condition
+        action: record-failed-payment-attempt
+        accessProfile: payment-recorder
+        claims:
+          principal: nairobi-ke-015-functions-payment-recorder
+          scopes: [registry:payment:record]
+          purpose: payment-processing
+          actorKind: service
+          requesterClient: nairobi-ke-015-functions-payment-recorder
+          directClaims: { sub: nairobi-ke-015-functions-payment-recorder }
+        request:
+          type: target-conditions
+          input:
+            billId: { recordCapture: due-bill }
+        expect: { outcome: success, status: 200 }
+        capture: bound-bill-condition
+      - id: mismatched-failure-correlation-is-refused
+        action: record-failed-payment-attempt
+        accessProfile: payment-recorder
+        claims:
+          principal: nairobi-ke-015-functions-payment-recorder
+          scopes: [registry:payment:record]
+          purpose: payment-processing
+          actorKind: service
+          requesterClient: nairobi-ke-015-functions-payment-recorder
+          directClaims: { sub: nairobi-ke-015-functions-payment-recorder }
+        request:
+          type: invoke
+          idempotencyKey: mismatched-failure
+          preconditions:
+            billId: { conditionCapture: bound-bill-condition }
+          input:
+            billId: { recordCapture: due-bill }
+            transferRequestId: 00000000-0000-4000-8000-000000000999
+            requestId: r00000000001
+            wireBillId: b000000001
+        expect:
+          { outcome: refusal, status: 412, problemCode: action.guard-failed }
+      - id: reopen-after-failure
+        action: record-failed-payment-attempt
+        accessProfile: payment-recorder
+        claims:
+          principal: nairobi-ke-015-functions-payment-recorder
+          scopes: [registry:payment:record]
+          purpose: payment-processing
+          actorKind: service
+          requesterClient: nairobi-ke-015-functions-payment-recorder
+          directClaims: { sub: nairobi-ke-015-functions-payment-recorder }
+        request:
+          type: invoke
+          idempotencyKey: reopen-after-failure
+          preconditions:
+            billId: { conditionCapture: bound-bill-condition }
+          input:
+            billId: { recordCapture: due-bill }
+            transferRequestId: 00000000-0000-4000-8000-000000000101
+            requestId: r00000000001
+            wireBillId: b000000001
+        expect: { outcome: success, status: 200 }
+      - id: capture-second-bind-condition
+        action: bind-payment-attempt
+        accessProfile: payment-recorder
+        claims:
+          principal: nairobi-ke-015-functions-payment-recorder
+          scopes: [registry:payment:record]
+          purpose: payment-processing
+          actorKind: service
+          requesterClient: nairobi-ke-015-functions-payment-recorder
+          directClaims: { sub: nairobi-ke-015-functions-payment-recorder }
+        request:
+          type: target-conditions
+          input:
+            billId: { recordCapture: due-bill }
+        expect: { outcome: success, status: 200 }
+        capture: reopened-bill-condition
+      - id: bind-retry
+        action: bind-payment-attempt
+        accessProfile: payment-recorder
+        claims:
+          principal: nairobi-ke-015-functions-payment-recorder
+          scopes: [registry:payment:record]
+          purpose: payment-processing
+          actorKind: service
+          requesterClient: nairobi-ke-015-functions-payment-recorder
+          directClaims: { sub: nairobi-ke-015-functions-payment-recorder }
+        request:
+          type: invoke
+          idempotencyKey: bind-payment-retry
+          preconditions:
+            billId: { conditionCapture: reopened-bill-condition }
+          input:
+            billId: { recordCapture: due-bill }
+            nextAttemptCount: 2
+            transferRequestId: 00000000-0000-4000-8000-000000000102
+            requestId: r00000000002
+            wireBillId: b000000002
+        expect: { outcome: success, status: 200 }
+      - id: capture-issuance-conditions
+        action: record-fee-receipt-and-issue
+        accessProfile: payment-recorder
+        claims:
+          principal: nairobi-ke-015-functions-payment-recorder
+          scopes: [registry:payment:record]
+          purpose: payment-processing
+          actorKind: service
+          requesterClient: nairobi-ke-015-functions-payment-recorder
+          directClaims: { sub: nairobi-ke-015-functions-payment-recorder }
+        request:
+          type: target-conditions
+          input:
+            permitId: { recordCapture: due-permit }
+            billId: { recordCapture: due-bill }
+        expect: { outcome: success, status: 200 }
+        capture: issuance-conditions
+      - id: citizen-cannot-report-receipt
+        action: record-fee-receipt-and-issue
+        accessProfile: payment-recorder
+        claims:
+          principal: applicant-one
+          scopes: []
+          actorKind: service
+          requesterClient: nairobi-ke-015-functions-payment-recorder
+          directClaims: { sub: applicant-one }
+        request:
+          type: invoke
+          idempotencyKey: citizen-receipt-refused
+          preconditions:
+            permitId: { conditionCapture: issuance-conditions }
+            billId: { conditionCapture: issuance-conditions }
+          input:
+            permitId: { recordCapture: due-permit }
+            billId: { recordCapture: due-bill }
+            transferRequestId: 00000000-0000-4000-8000-000000000102
+            requestId: r00000000002
+            wireBillId: b000000002
+            amountMinor: 8000000
+            currency: KES
+            currencyScale: 2
+            paymentReceiptRef: SIM-TEST0001
+            paidAt: 2026-12-08T08:00:00Z
+        expect:
+          { outcome: refusal, status: 404, problemCode: resource.not-found }
+      - id: issue-after-exact-receipt
+        action: record-fee-receipt-and-issue
+        accessProfile: payment-recorder
+        claims:
+          principal: nairobi-ke-015-functions-payment-recorder
+          scopes: [registry:payment:record]
+          purpose: payment-processing
+          actorKind: service
+          requesterClient: nairobi-ke-015-functions-payment-recorder
+          directClaims: { sub: nairobi-ke-015-functions-payment-recorder }
+        request:
+          type: invoke
+          idempotencyKey: exact-receipt
+          preconditions:
+            permitId: { conditionCapture: issuance-conditions }
+            billId: { conditionCapture: issuance-conditions }
+          input:
+            permitId: { recordCapture: due-permit }
+            billId: { recordCapture: due-bill }
+            transferRequestId: 00000000-0000-4000-8000-000000000102
+            requestId: r00000000002
+            wireBillId: b000000002
+            amountMinor: 8000000
+            currency: KES
+            currencyScale: 2
+            paymentReceiptRef: SIM-TEST0001
+            paidAt: 2026-12-08T08:00:00Z
+        expect: { outcome: success, status: 200 }

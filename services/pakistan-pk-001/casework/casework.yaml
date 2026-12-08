@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=https://id.registrystack.org/schemas/casework/project/project.v1.schema.json
+apiVersion: id.registrystack.org/formats/casework/project/v1
+kind: CaseworkProject
+project:
+  id: requirement-review
+  version: "1"
+accessProfiles:
+  requirement-reviewer:
+    principalClaim: sub
+    requiredScopes:
+      [registry:requirements:review-source, casework:requirements:decide]
+    actsAs: staff
+  supervisor:
+    principalClaim: sub
+    requiredScopes: [casework:requirements:supervise]
+    actsAs: supervisor
+  administrator:
+    principalClaim: sub
+    requiredScopes: [casework:requirements:admin]
+    actsAs: administrator
+  requester:
+    principalClaim: sub
+    requiredScopes: [casework:requirements:request]
+    actsAs: requester
+queues:
+  requirement-reviews:
+    label: Published requirement reviews
+contextProviders:
+  requirements:
+    capabilities: [human-display, service-status]
+    sourceNamespace: requirements
+    deploymentRef: requirements
+    serviceProfiles:
+      service-status: review-status
+reviewPolicies:
+  requirement-correction-review:
+    version: "1"
+    purpose: approval
+    context:
+      mode: current-source
+      provider: requirements
+      contract:
+        id: urn:registry:breg:review-context:requirements-register:correct-published-requirement:requirement-correction-context
+        revision: sha256:766caf0193afcafa9af3de7545f1f0e89f57f4a237ff810831b084d45eea51e1
+        schemaDigest: sha256:a2d8c0bf00f6bc0ab631267e730313992a3a99080fd5d93dd4442e661cc1089d
+    stages:
+      - id: technical-review
+        queue: requirement-reviews
+        decidingProfiles: [requirement-reviewer]
+        excludeInitiator: true
+        requiredApprovals: 1
+      - id: aktu-validation
+        queue: requirement-reviews
+        decidingProfiles: [requirement-reviewer]
+        excludeInitiator: true
+        excludePreviousStageReviewers: true
+        requiredApprovals: 1
+    retention:
+      terminalRetentionDays: 30
+      accountabilityRetentionDays: 365
+    displaySchema:
+      $ref: schemas/requirement-correction.schema.json
+    outcomes:
+      approved:
+        label: Approve correction
+        settlement: approved
+        reasonRequired: false
+        publicReason: optional
+      rejected:
+        label: Return correction
+        settlement: rejected
+        reasonRequired: true
+        publicReason: required
+trustedProducers:
+  requirements:
+    profile: requester
+    issuer: https://identity.requirements.example.test
+    subject: requirement-review-producer
+    trustedInitiatorIssuer: https://identity.requirements.example.test
+    trustedInitiatorPrincipalClaim: sub
+    sourceNamespaces: [requirements]
+    reviewPolicies: [requirement-correction-review]
+    retention:
+      receiptRetentionDays: 30

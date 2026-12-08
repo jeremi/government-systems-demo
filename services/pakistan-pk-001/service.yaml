@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=https://id.registrystack.org/schemas/rstack/service/service.v1alpha1.schema.json
+apiVersion: id.registrystack.org/formats/rstack/service/v1alpha1
+kind: RStackService
+service:
+  manifest: manifest.yaml
+  publicService: published-requirements
+products:
+  breg:
+    projects:
+      requirements:
+        path: registry
+  casework:
+    path: casework
+  evidence:
+    projects:
+      evidence:
+        path: evidence/project
+ui:
+  project: web
+  output: dist
+session: session.yaml
+functions:
+  list-published-requirements:
+    asCaller: [requirements]
+    callers:
+      page:
+        roles: [partner]
+  export-requirements:
+    asCaller: [requirements]
+    callers:
+      page:
+        roles: [partner]
+  verify-requirement-edition:
+    asCaller: [requirements, evidence]
+    callers:
+      page:
+        roles: [partner]
+  claim-validation:
+    asCaller: [casework]
+    callers:
+      page:
+        roles: [reviewer, validator]
+roles:
+  requirement-seeder:
+    actorKind: service
+    claims: [jurisdictions]
+    accessProfiles:
+      breg: [requirement-seeder]
+  editor:
+    actorKind: human
+    claims: [jurisdictions]
+    accessProfiles:
+      breg: [requirement-editor]
+  reviewer:
+    actorKind: human
+    claims: [jurisdictions]
+    accessProfiles:
+      breg: [requirement-review-source]
+      casework: [requirement-reviewer]
+  validator:
+    actorKind: human
+    claims: [jurisdictions]
+    accessProfiles:
+      breg: [requirement-review-source]
+      casework: [requirement-reviewer]
+  partner:
+    actorKind: human
+    claims: [jurisdictions, evidence_audience]
+    accessProfiles:
+      breg: [partner-reader]
+      evidence: [local-service]
+  evidence-source:
+    actorKind: service
+    claims: [jurisdictions]
+    accessProfiles:
+      breg: [evidence-source]
+  administrator:
+    actorKind: human
+    accessProfiles:
+      casework: [administrator]
+  requester:
+    actorKind: service
+    accessProfiles:
+      casework: [requester]
+  review-status:
+    actorKind: service
+    accessProfiles:
+      breg: [review-status]
+  verifier:
+    actorKind: service
+    accessProfiles:
+      evidence: [local-service]
+  edition-verifier:
+    actorKind: service
+    accessProfiles:
+      evidence: [local-service]

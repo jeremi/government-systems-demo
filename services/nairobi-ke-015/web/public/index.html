@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>LiquorPay applicant portal · KE-015</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div class="demo-banner" role="note">
+      Synthetic demonstration. No real government affiliation and no real money.
+    </div>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="LiquorPay applicant home">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path
+            d="M24 3 43 12v11c0 12-7.8 19.1-19 22C12.8 42.1 5 35 5 23V12Z"
+          />
+          <path d="M14 24h20M24 14v20" />
+        </svg>
+        <span
+          ><strong>LiquorPay</strong
+          ><small>Nairobi County reference service · KE-015</small></span
+        >
+      </a>
+      <div class="actor-block">
+        <span id="actor"></span>
+        <form id="sign-out" method="post" action="/session/sign-out" hidden>
+          <button class="button-link" type="submit">Sign out</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="page-shell">
+      <p id="error" class="error" role="alert"></p>
+      <p id="status" class="notice" role="status" aria-live="polite"></p>
+
+      <section id="applicant" hidden>
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Licensing and revenue portal</p>
+            <h1>Your liquor permits</h1>
+            <p class="lead">
+              Apply, follow premises review, pay the assessed fee and present a
+              verifiable digital permit from one place.
+            </p>
+          </div>
+          <button id="new-application" type="button">
+            New permit application
+          </button>
+        </div>
+
+        <section
+          id="application-panel"
+          class="form-panel"
+          hidden
+          aria-labelledby="apply-heading"
+        >
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Step 1 of 4</p>
+              <h2 id="apply-heading">Business and premises details</h2>
+            </div>
+            <button
+              id="cancel-application"
+              class="button-secondary"
+              type="button"
+            >
+              Cancel
+            </button>
+          </div>
+          <form id="application-form">
+            <div class="form-grid">
+              <div class="field span-2">
+                <label for="business-name">Business name</label>
+                <input
+                  id="business-name"
+                  name="businessName"
+                  maxlength="160"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="kra-pin">KRA PIN</label>
+                <input
+                  id="kra-pin"
+                  name="kraPin"
+                  maxlength="20"
+                  autocomplete="off"
+                  required
+                />
+                <small>Visible only to authorised staff.</small>
+              </div>
+              <div class="field">
+                <label for="contact-phone">Contact phone</label>
+                <input
+                  id="contact-phone"
+                  name="contactPhone"
+                  maxlength="30"
+                  autocomplete="tel"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="ubp-reference"
+                  >Unified business permit reference</label
+                >
+                <input
+                  id="ubp-reference"
+                  name="ubpReference"
+                  maxlength="40"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="office">Sub-county</label>
+                <select id="office" name="office" required>
+                  <option value="westlands">Westlands</option>
+                  <option value="starehe">Starehe</option>
+                  <option value="langata">Lang'ata</option>
+                </select>
+              </div>
+              <div class="field span-2">
+                <label for="premise-address">Premises address</label>
+                <textarea
+                  id="premise-address"
+                  name="premiseAddress"
+                  maxlength="240"
+                  required
+                ></textarea>
+              </div>
+              <div class="field span-2">
+                <label for="category">Licence category</label>
+                <select id="category" name="category" required>
+                  <option value="general-retail">
+                    General retail alcoholic drink licence · KES 50,000.00
+                  </option>
+                  <option value="restaurant-hotel">
+                    Hotel or restaurant alcoholic drink licence · KES 30,000.00
+                  </option>
+                  <option value="supermarket-off">
+                    Supermarket or wines and spirits off-licence · KES 80,000.00
+                  </option>
+                  <option value="temporary-event">
+                    Occasional or temporary event licence · KES 10,000.00
+                  </option>
+                </select>
+                <small
+                  >The assessed fee is fixed by the service, never by the
+                  browser.</small
+                >
+              </div>
+              <div class="field span-2">
+                <label for="operating-hours">Operating hours</label>
+                <input
+                  id="operating-hours"
+                  name="operatingHours"
+                  maxlength="100"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="fire-clearance">Fire clearance reference</label>
+                <input
+                  id="fire-clearance"
+                  name="fireClearanceRef"
+                  maxlength="60"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="health-clearance"
+                  >Public health clearance reference</label
+                >
+                <input
+                  id="health-clearance"
+                  name="healthClearanceRef"
+                  maxlength="60"
+                  required
+                />
+              </div>
+            </div>
+            <button id="submit-application" type="submit">
+              Submit for premises review
+            </button>
+          </form>
+        </section>
+
+        <div class="section-heading dashboard-heading">
+          <div>
+            <p class="eyebrow">Current services</p>
+            <h2>My establishments and permits</h2>
+          </div>
+          <button id="refresh-dashboard" class="button-secondary" type="button">
+            Refresh dashboard
+          </button>
+        </div>
+        <section aria-labelledby="applications-heading">
+          <h3 id="applications-heading" class="list-heading">
+            Applications in review
+          </h3>
+          <p id="application-empty" class="empty-state">
+            No applications are awaiting review.
+          </p>
+          <div id="application-list" class="card-list"></div>
+        </section>
+        <section aria-labelledby="permits-heading">
+          <h3 id="permits-heading" class="list-heading">
+            Permits and fee bills
+          </h3>
+          <p id="permit-empty" class="empty-state">
+            No permits have been created yet.
+          </p>
+          <div id="permit-list" class="card-list"></div>
+        </section>
+      </section>
+    </main>
+    <footer>
+      Public reference implementation · Registry Stack · Synthetic data only
+    </footer>
+  </body>
+</html>

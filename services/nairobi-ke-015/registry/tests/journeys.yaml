@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://id.registrystack.org/schemas/breg/journeys/v1.schema.json
+apiVersion: id.registrystack.org/formats/breg/journeys/v1
+kind: BRegJourneys
+journeys:
+  - id: applicant-record-boundary
+    steps:
+      - id: seed-due-permit
+        action: seed-permit
+        accessProfile: demo-seeder
+        claims:
+          principal: liquorpay-demo-seeder
+          scopes: [registry:demo:seed]
+          purpose: synthetic-seeding
+          actorKind: service
+          requesterClient: liquorpay-demo-seeder
+          directClaims: { sub: liquorpay-demo-seeder }
+        request:
+          type: invoke
+          idempotencyKey: seed-applicant-record-boundary
+          input: { variant: due, applicantId: applicant-one }
+        expect: { outcome: success, status: 200 }
+        captureResults:
+          permit: due-permit
+      - id: owner-can-read-permit
+        recordType: permit
+        accessProfile: permit-applicant
+        claims:
+          principal: applicant-one
+          scopes: [registry:permit:apply]
+          actorKind: human
+          requesterClient: permit-applicant
+          directClaims: { sub: applicant-one }
+        request:
+          type: get
+          recordCapture: due-permit
+        expect: { outcome: success, status: 200 }
+      - id: other-applicant-cannot-read-permit
+        recordType: permit
+        accessProfile: permit-applicant
+        claims:
+          principal: applicant-two
+          scopes: [registry:permit:apply]
+          actorKind: human
+          requesterClient: permit-applicant
+          directClaims: { sub: applicant-two }
+        request:
+          type: get
+          recordCapture: due-permit
+        expect:
+          { outcome: refusal, status: 404, problemCode: resource.not-found }

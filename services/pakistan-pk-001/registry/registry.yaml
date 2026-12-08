@@ -1,0 +1,598 @@
+# yaml-language-server: $schema=https://id.registrystack.org/schemas/breg/project/project.v1.schema.json
+apiVersion: id.registrystack.org/formats/breg/project/v1
+kind: BRegProject
+project:
+  id: requirements-register
+  canonicalBaseIri: https://requirements.pakistan.example.test
+  version: 0.1.0
+  defaultLanguage: en
+  display:
+    label: Pakistan Regulatory Registry
+    description: Published regulatory licences, certificates and other obligations governed by jurisdiction.
+package:
+  sourceRevision: pakistan-pk-001-demo
+datasets:
+  requirements:
+    display:
+      label: Published RLCO requirements
+      description: Current regulatory obligations shared with government and delivery partners.
+reviewAuthorities:
+  casework:
+    protocol: id.registrystack.org/protocols/review/v1
+    display:
+      label: Requirement review
+      description: Independent review and validation supplied by Registry Casework.
+recordTypes:
+  requirement:
+    route: requirements
+    primaryDataset: requirements
+    mutationMode: mutable
+    mutationPolicy:
+      patch: proposal-required
+    display:
+      label: Regulatory requirement
+      titleField: title
+      description: One jurisdiction-scoped published delivery requirement.
+    disclosureConditions:
+      unpublished:
+        when:
+          - type: field-in
+            field: publication-status
+            values: [draft, withdrawn]
+        withhold: record
+        exemptProfiles:
+          [requirement-seeder, requirement-editor, requirement-review-source]
+    fields:
+      - id: reference
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 32
+        classification: internal
+      - id: jurisdiction
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 32
+        classification: internal
+      - id: instrument-type
+        apiName: instrumentType
+        type: vocabulary-code
+        vocabulary: instrument-type
+        required: true
+        classification: internal
+      - id: sector
+        type: vocabulary-code
+        vocabulary: sector
+        required: true
+        classification: internal
+      - id: issuing-agency
+        apiName: issuingAgency
+        type: string
+        required: true
+        minimumLength: 2
+        maximumLength: 160
+        classification: internal
+      - id: title
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 160
+        classification: internal
+      - id: summary
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 500
+        classification: internal
+      - id: edition
+        type: int64
+        required: true
+        classification: internal
+      - id: effective-date
+        apiName: effectiveDate
+        type: date
+        required: true
+        classification: internal
+      - id: publication-status
+        apiName: publicationStatus
+        type: vocabulary-code
+        vocabulary: publication-status
+        required: true
+        classification: internal
+      - id: legal-basis
+        apiName: legalBasis
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 300
+        classification: internal
+      - id: gazette-reference
+        apiName: gazetteReference
+        type: string
+        required: true
+        minimumLength: 5
+        maximumLength: 80
+        classification: internal
+      - id: compliance-fee-pkr
+        apiName: complianceFeePkr
+        type: int64
+        required: true
+        classification: internal
+      - id: statutory-sla-days
+        apiName: statutorySlaDays
+        type: int64
+        required: true
+        classification: internal
+      - id: last-change-reason
+        apiName: lastChangeReason
+        type: string
+        required: true
+        minimumLength: 3
+        maximumLength: 300
+        classification: internal
+    constraints:
+      - type: unique
+        fields: [reference]
+    lookups:
+      - id: by-reference
+        fields: [reference]
+actionPlans:
+  correct-published-requirement-plan:
+    runtime: rhai
+    source: plans/correct-published-requirement.rhai
+    entrypoint: plan
+    abi: registry.action-plan/v1
+    capabilities: []
+    limits:
+      maximumOperations: 10000
+      maximumOutputBytes: 8192
+
+actions:
+  correct-published-requirement:
+    display:
+      label: Correct a published requirement
+      description: Freeze one correction and its legal basis for independent review and validation.
+    execution:
+      mode: proposal
+      proposal:
+        review:
+          type: required
+          authority: casework
+          source: requirements
+          policy:
+            id: requirement-correction-review
+        reviewContext:
+          id: requirement-correction-context
+          fields:
+            requirementId:
+              type: input
+              input: requirement
+            reference:
+              type: record
+              input: requirement
+              field: reference
+            jurisdiction:
+              type: record
+              input: requirement
+              field: jurisdiction
+            instrumentType:
+              type: record
+              input: requirement
+              field: instrument-type
+            title:
+              type: record
+              input: requirement
+              field: title
+            currentSummary:
+              type: record
+              input: requirement
+              field: summary
+            proposedSummary:
+              type: input
+              input: summary
+            currentEdition:
+              type: record
+              input: requirement
+              field: edition
+            proposedEdition:
+              type: input
+              input: edition
+            currentEffectiveDate:
+              type: record
+              input: requirement
+              field: effective-date
+            proposedEffectiveDate:
+              type: input
+              input: effective-date
+            currentLegalBasis:
+              type: record
+              input: requirement
+              field: legal-basis
+            proposedLegalBasis:
+              type: input
+              input: legal-basis
+            currentGazetteReference:
+              type: record
+              input: requirement
+              field: gazette-reference
+            proposedGazetteReference:
+              type: input
+              input: gazette-reference
+            currentComplianceFeePkr:
+              type: record
+              input: requirement
+              field: compliance-fee-pkr
+            proposedComplianceFeePkr:
+              type: input
+              input: compliance-fee-pkr
+            currentStatutorySlaDays:
+              type: record
+              input: requirement
+              field: statutory-sla-days
+            proposedStatutorySlaDays:
+              type: input
+              input: statutory-sla-days
+            lastChangeReason:
+              type: input
+              input: last-change-reason
+        retention:
+          mode: retain
+    inputs:
+      - id: requirement
+        apiName: requirementId
+        type: reference
+        target: requirement
+        required: true
+        classification: internal
+      - id: summary
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 500
+        classification: internal
+      - id: edition
+        type: int64
+        required: true
+        classification: internal
+      - id: current-edition
+        apiName: currentEdition
+        type: int64
+        required: true
+        classification: internal
+      - id: effective-date
+        apiName: effectiveDate
+        type: date
+        required: true
+        classification: internal
+      - id: legal-basis
+        apiName: legalBasis
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 300
+        classification: internal
+      - id: gazette-reference
+        apiName: gazetteReference
+        type: string
+        required: true
+        minimumLength: 5
+        maximumLength: 80
+        classification: internal
+      - id: compliance-fee-pkr
+        apiName: complianceFeePkr
+        type: int64
+        required: true
+        classification: internal
+      - id: statutory-sla-days
+        apiName: statutorySlaDays
+        type: int64
+        required: true
+        classification: internal
+      - id: last-change-reason
+        apiName: lastChangeReason
+        type: string
+        required: true
+        minimumLength: 3
+        maximumLength: 300
+        classification: internal
+    commitGuards:
+      targets:
+        - input: requirement
+          revision: unchanged
+        - input: requirement
+          field: edition
+          equalsFromInput: current-edition
+          reason: edition-changed
+    plan:
+      type: scripted
+      actionPlan: correct-published-requirement-plan
+      inputs:
+        [
+          requirement,
+          summary,
+          edition,
+          current-edition,
+          effective-date,
+          legal-basis,
+          gazette-reference,
+          compliance-fee-pkr,
+          statutory-sla-days,
+          last-change-reason,
+        ]
+      writes:
+        - id: corrected-requirement
+          target:
+            fromInput: requirement
+          operation: patch
+          fields:
+            [
+              summary,
+              edition,
+              effective-date,
+              legal-basis,
+              gazette-reference,
+              compliance-fee-pkr,
+              statutory-sla-days,
+              last-change-reason,
+            ]
+      refusals:
+        - code: gazette-reference-required
+          label: Supply a nonblank Gazette reference.
+        - code: edition-sequence-invalid
+          label: The proposed edition must immediately follow the current edition.
+accessProfiles:
+  requirement-seeder:
+    actorKind: service
+    requesterClients: [requirement-seeder]
+    principalClaim: sub
+    requiredScopes: [registry:requirements:seed]
+    permissions:
+      records:
+        - recordType: requirement
+          operations: [create]
+          readableFields:
+            [
+              reference,
+              jurisdiction,
+              instrument-type,
+              sector,
+              issuing-agency,
+              title,
+              summary,
+              edition,
+              effective-date,
+              publication-status,
+              legal-basis,
+              gazette-reference,
+              compliance-fee-pkr,
+              statutory-sla-days,
+              last-change-reason,
+            ]
+          writableFields:
+            [
+              reference,
+              jurisdiction,
+              instrument-type,
+              sector,
+              issuing-agency,
+              title,
+              summary,
+              edition,
+              effective-date,
+              publication-status,
+              legal-basis,
+              gazette-reference,
+              compliance-fee-pkr,
+              statutory-sla-days,
+              last-change-reason,
+            ]
+          rowBoundaries:
+            - field: jurisdiction
+              claim: jurisdictions
+              operator: in
+  requirement-editor:
+    actorKind: human
+    requesterClients: [requirement-editor]
+    principalClaim: sub
+    requiredScopes: [registry:requirements:edit]
+    requiredPurposes: [requirement-maintenance]
+    permissions:
+      records:
+        - recordType: requirement
+          operations: [get, list]
+          readableFields:
+            [
+              reference,
+              jurisdiction,
+              instrument-type,
+              sector,
+              issuing-agency,
+              title,
+              summary,
+              edition,
+              effective-date,
+              publication-status,
+              legal-basis,
+              gazette-reference,
+              compliance-fee-pkr,
+              statutory-sla-days,
+              last-change-reason,
+            ]
+          rowBoundaries:
+            - field: jurisdiction
+              claim: jurisdictions
+              operator: in
+      actions:
+        - action: correct-published-requirement
+          operations: [start]
+          targets:
+            - recordType: requirement
+              rowBoundaries:
+                - field: jurisdiction
+                  claim: jurisdictions
+                  operator: in
+      proposals:
+        - action: correct-published-requirement
+          operations: [get, list, submit, cancel]
+          readableInputs:
+            [
+              requirement,
+              summary,
+              edition,
+              current-edition,
+              effective-date,
+              legal-basis,
+              gazette-reference,
+              compliance-fee-pkr,
+              statutory-sla-days,
+              last-change-reason,
+            ]
+          party: owner
+          targets:
+            - recordType: requirement
+              rowBoundaries:
+                - field: jurisdiction
+                  claim: jurisdictions
+                  operator: in
+  requirement-review-source:
+    actorKind: human
+    requesterClients: [requirement-reviewer, requirement-validator]
+    principalClaim: sub
+    requiredScopes:
+      [registry:requirements:review-source, casework:requirements:decide]
+    requiredPurposes: [requirement-review]
+    permissions:
+      records:
+        - recordType: requirement
+          operations: [get]
+          readableFields:
+            [
+              reference,
+              jurisdiction,
+              instrument-type,
+              title,
+              summary,
+              edition,
+              effective-date,
+              legal-basis,
+              gazette-reference,
+              compliance-fee-pkr,
+              statutory-sla-days,
+              last-change-reason,
+            ]
+          rowBoundaries:
+            - field: jurisdiction
+              claim: jurisdictions
+              operator: in
+      proposals:
+        - action: correct-published-requirement
+          operations: [get-review-context]
+          readableContextFields:
+            [
+              requirementId,
+              reference,
+              jurisdiction,
+              instrumentType,
+              title,
+              currentSummary,
+              proposedSummary,
+              currentEdition,
+              proposedEdition,
+              currentEffectiveDate,
+              proposedEffectiveDate,
+              currentLegalBasis,
+              proposedLegalBasis,
+              currentGazetteReference,
+              proposedGazetteReference,
+              currentComplianceFeePkr,
+              proposedComplianceFeePkr,
+              currentStatutorySlaDays,
+              proposedStatutorySlaDays,
+              lastChangeReason,
+            ]
+          targets:
+            - recordType: requirement
+              rowBoundaries:
+                - field: jurisdiction
+                  claim: jurisdictions
+                  operator: in
+  review-status:
+    actorKind: service
+    requesterClients: [casework-status]
+    principalClaim: sub
+    requiredScopes: [registry:requirements:review-status]
+    requiredPurposes: [requirement-review]
+    permissions:
+      proposals:
+        - action: correct-published-requirement
+          operations: [get-review-status]
+          reviewAuthority: casework
+  partner-reader:
+    actorKind: human
+    requesterClients: [programme-partner]
+    principalClaim: sub
+    requiredScopes: [registry:requirements:read]
+    requiredPurposes: [programme-delivery]
+    permissions:
+      records:
+        - recordType: requirement
+          operations: [get, list, lookup]
+          readableFields:
+            [
+              reference,
+              jurisdiction,
+              instrument-type,
+              sector,
+              issuing-agency,
+              title,
+              summary,
+              edition,
+              effective-date,
+              publication-status,
+              legal-basis,
+              gazette-reference,
+              compliance-fee-pkr,
+              statutory-sla-days,
+              last-change-reason,
+            ]
+          lookups:
+            - selector: by-reference
+              valueOrigin: request
+          rowBoundaries:
+            - field: jurisdiction
+              claim: jurisdictions
+              operator: in
+  evidence-source:
+    actorKind: service
+    requesterClients: [evidence-source]
+    principalClaim: sub
+    requiredScopes: [registry:requirements:evidence-source]
+    requiredPurposes: [evidence-source-read]
+    permissions:
+      records:
+        - recordType: requirement
+          operations: [lookup]
+          readableFields: [reference, jurisdiction, edition, publication-status]
+          lookups:
+            - selector: by-reference
+              valueOrigin: request
+          rowBoundaries:
+            - field: jurisdiction
+              claim: jurisdictions
+              operator: in
+vocabularies:
+  publication-status:
+    values: [draft, published, withdrawn]
+  instrument-type:
+    values: [licence, permit, noc, registration]
+  sector:
+    values:
+      [
+        food-safety,
+        digital-economy,
+        environment,
+        pharmaceuticals,
+        industrial-safety,
+        retail-trade,
+      ]

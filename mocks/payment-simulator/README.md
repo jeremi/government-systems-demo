@@ -21,7 +21,7 @@ destination snapshots, replay responses and simulated credits across restarts.
 Amounts use exact minor units. Everything stays in this directory, with no
 Registry Stack runtime imports or Rust build.
 
-The maintained P2G integration uses the [Adapter payment host](../../products/adapter/examples/payment-collections/README.md)
+The maintained P2G integration uses the [Adapter payment host](https://github.com/registrystack/registry-stack/tree/cd58a65deb1fd12139ee0542aaa2d723f654d432/products/adapter/examples/payment-collections)
 and native Coordinator payment operations. The host owns provider correlation,
 durable attempts, recovery and restricted registry receipt reporting. The
 simulator's HTTP profile also remains independently usable for connector tests.
@@ -36,8 +36,8 @@ parameter. A compatible service can replace this simulator for new work after ex
 ## Start locally
 
 Install [uv](https://docs.astral.sh/uv/) and use Python 3.11–3.14. From this
-directory (`tools/payment-simulator`; from the repository root, prefix each
-command with `uv --directory tools/payment-simulator`), install the locked dependencies and create a private local token:
+directory (from the repository root, use `uv --directory "$PWD/mocks/payment-simulator"`),
+install the locked dependencies and create a private local token:
 
 ```sh
 uv sync --locked

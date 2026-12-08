@@ -1,0 +1,21 @@
+apiVersion: id.registrystack.org/formats/evidence/target-authority/v1alpha1
+kind: EvidenceTargetAuthority
+target: local
+project: nairobi-permit
+accessProfiles:
+  local-inspector:
+    authority: organizational
+    actorKind: human
+    requesterTags:
+      - local-inspector
+    grants:
+      - definition: current-record
+        purpose: record-verification
+        audienceFrom: authenticated-requester
+        representations:
+          - signed-jws
+        subjectBinding: audience-scoped
+        subjects:
+          - role: subject
+            lookup: breg-8-registry-6-permit-19-by-permit-reference
+            valueOrigin: request

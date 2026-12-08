@@ -1,0 +1,14 @@
+{
+  "apiVersion": "id.registrystack.org/formats/evidence/source-resolution/v1alpha1",
+  "kind": "EvidenceSourceResolution",
+  "artifacts": {
+    "adapter-packs/registry-status/pack.yaml": { "type": "adopt" },
+    "adapter-packs/registry-status/protocols/registry-lookup.json": {
+      "type": "adopt"
+    },
+    "adapter-packs/registry-status/schemas/facts.json": { "type": "adopt" },
+    "adapter-packs/registry-status/schemas/inputs.json": { "type": "adopt" },
+    "adapter-packs/registry-status/schemas/response.json": { "type": "adopt" },
+    "adapter-packs/registry-status/scripts/lookup.rhai": { "type": "adopt" }
+  }
+}

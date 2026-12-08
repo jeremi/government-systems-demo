@@ -1,0 +1,78 @@
+apiVersion: id.registrystack.org/formats/evidence/project/v1alpha1
+kind: EvidenceProject
+project:
+  id: nairobi-permit
+  version: "1"
+  label: Nairobi liquor permit checks
+  description: Signed, minimized public facts from the synthetic Nairobi permit registry.
+lookups:
+  breg-8-registry-6-permit-19-by-permit-reference:
+    fields:
+      permit-reference:
+        maximumBytes: 256
+        minimumBytes: 1
+        type: string
+    maximumAggregateBytes: 256
+derivations:
+  current-record:
+    interface: assertion-derive/v1
+    source: functions/current-record.rhai
+sources:
+  registry-status:
+    acquisitionPosture: field-projected
+    connection: registry
+    inputs:
+      by-permit-reference--permit-reference:
+        selector:
+          field: permit-reference
+          profile: breg-8-registry-6-permit-19-by-permit-reference
+          role: subject
+    pack:
+      id: registry-status
+      version: sha256:3b3ab3cbc9758b816d9dcb9e653545c49f1d7e7c65753c53084c04aeada999d8
+    route: lookup
+assertionDefinitions:
+  current-record:
+    label: Permit status
+    description: Returns the bounded fields printed on a Nairobi demonstration permit.
+    question: What does the Nairobi demonstration registry currently record for this permit?
+    semantics:
+      requirement: urn:demo:requirement:nairobi-permit:current-record:v1
+      kind: information-requirement
+      evidenceType: urn:demo:evidence:nairobi-permit:current-record
+      referenceFrameworks:
+        - urn:demo:framework:nairobi-permit:v1
+    purpose: record-verification
+    grantCeiling:
+      authorities:
+        - organizational
+      actorKinds:
+        - human
+      valueOrigins:
+        - request
+      audiences:
+        - urn:demo:resource:nairobi-permit:evidence
+    subjects:
+      - role: subject
+        selectors:
+          - breg-8-registry-6-permit-19-by-permit-reference
+    acquisition:
+      source: registry-status
+    derive:
+      derivation: current-record
+    outputs:
+      permit:
+        concept: urn:demo:evidence:nairobi-permit:public-fields
+        type: reviewed-structured-value
+        schema: schemas/public-permit-fields.schema.json
+        maximumSerializedBytes: 1400
+    validitySeconds: 300
+    subjectBinding: audience-scoped
+    representations:
+      - signed-jws
+    observationTimezone: Africa/Nairobi
+    disclosureGuard:
+      families:
+        - urn:demo:disclosure-family:nairobi-permit:public-fields
+    existenceDisclosure: collapse-unresolved
+    fixtures: fixtures/current-record.yaml

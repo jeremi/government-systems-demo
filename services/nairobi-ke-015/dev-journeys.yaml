@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=https://id.registrystack.org/schemas/rstack/journeys/journeys.v1alpha1.schema.json
+apiVersion: id.registrystack.org/formats/rstack/journeys/v1alpha1
+kind: RStackJourneys
+journeys:
+  - id: staff-liquor-inspection-queue
+    steps:
+      - id: bootstrap-review-team
+        product: casework
+        as: administrator
+        method: POST
+        path: /v1/directory/bootstrap
+        headers:
+          If-Match: '"0"'
+          Idempotency-Key: staff-liquor-inspection-queue
+        body:
+          teamId: nairobi-liquor-inspectors
+          staff:
+            - issuer: "{{run.issuer}}"
+              subject: "{{run.signInSubject.reviewer.westlands-reviewer}}"
+            - issuer: "{{run.issuer}}"
+              subject: "{{run.signInSubject.reviewer.starehe-reviewer}}"
+          supervisors: []
+          queueId: permit-applications
+        expect:
+          status: 200
+  - id: seed-liquorpay-dashboard
+    steps:
+      - id: seed-issued-permit
+        product: breg
+        as: demo-seeder
+        method: POST
+        path: /v1/actions/seed-permit
+        headers:
+          Idempotency-Key: seed-nairobi-issued-permit
+        body:
+          input:
+            {
+              variant: issued,
+              applicantId: "{{run.signInSubject.esignet-applicant.applicant-one}}",
+            }
+        expect: { status: 200 }
+      - id: seed-due-permit
+        product: breg
+        as: demo-seeder
+        method: POST
+        path: /v1/actions/seed-permit
+        headers:
+          Idempotency-Key: seed-nairobi-due-permit
+        body:
+          input:
+            {
+              variant: due,
+              applicantId: "{{run.signInSubject.esignet-applicant.applicant-one}}",
+            }
+        expect: { status: 200 }
+      - id: seed-revoked-permit
+        product: breg
+        as: demo-seeder
+        method: POST
+        path: /v1/actions/seed-permit
+        headers:
+          Idempotency-Key: seed-nairobi-revoked-permit
+        body:
+          input:
+            {
+              variant: revoked,
+              applicantId: "{{run.signInSubject.esignet-applicant.applicant-one}}",
+            }
+        expect: { status: 200 }
+  - id: discover-permit-evidence
+    steps:
+      - id: discover
+        product: evidence
+        as: inspector
+        method: GET
+        path: /v1/evidence-definitions
+        expect:
+          status: 200

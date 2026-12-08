@@ -1,0 +1,96 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "domainData": {
+          "additionalProperties": false,
+          "properties": {
+            "businessName": {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "category": {
+              "maxLength": 16,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "office": {
+              "maxLength": 9,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "permitReference": {
+              "maxLength": 64,
+              "minLength": 18,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "revocationReason": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "maxLength": 25,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ubpReference": {
+              "maxLength": 32,
+              "minLength": 8,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "validFrom": {
+              "format": "date",
+              "maxLength": 10,
+              "minLength": 10,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "validUntil": {
+              "format": "date",
+              "maxLength": 10,
+              "minLength": 10,
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [],
+          "type": "object"
+        }
+      },
+      "required": [
+        "domainData"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "data"
+  ],
+  "type": "object"
+}

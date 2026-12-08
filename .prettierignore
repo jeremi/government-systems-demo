@@ -1,0 +1,11 @@
+mocks/payment-simulator/
+.runtime/
+fixture/
+generated/
+.generated/
+services/*/evidence/project/.evidence/
+services/*/evidence/project/adapter-packs/
+services/*/functions/shared/verify-evidence.ts
+services/*/casework/schemas/
+**/node_modules/
+**/web/dist/

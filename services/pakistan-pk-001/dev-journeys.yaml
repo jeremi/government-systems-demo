@@ -1,0 +1,290 @@
+# yaml-language-server: $schema=https://id.registrystack.org/schemas/rstack/journeys/journeys.v1alpha1.schema.json
+apiVersion: id.registrystack.org/formats/rstack/journeys/v1alpha1
+kind: RStackJourneys
+journeys:
+  - id: staff-requirement-review
+    steps:
+      - id: bootstrap-review-team
+        product: casework
+        as: administrator
+        method: POST
+        path: /v1/directory/bootstrap
+        headers:
+          If-Match: '"0"'
+          Idempotency-Key: staff-requirement-review
+        body:
+          teamId: requirement-review-team
+          staff:
+            - issuer: "{{run.issuer}}"
+              subject: "{{run.signInSubject.reviewer.reviewer}}"
+            - issuer: "{{run.issuer}}"
+              subject: "{{run.signInSubject.validator.validator}}"
+          supervisors: []
+          queueId: requirement-reviews
+        expect:
+          status: 200
+  - id: seed-national-regulatory-catalog
+    steps:
+      - id: create-prr-ict-rlco-001
+        product: breg
+        as: requirement-seeder
+        method: POST
+        path: /v1/records/requirements
+        headers:
+          Idempotency-Key: seed-prr-ict-rlco-001
+        body:
+          data:
+            reference: PRR-ICT-RLCO-001
+            jurisdiction: PK-ICT
+            instrumentType: licence
+            sector: food-safety
+            issuingAgency: Islamabad Capital Territory Administration
+            title: Commercial Food Premises Operating Licence
+            summary: Authorises commercial food premises to operate in Islamabad Capital Territory.
+            edition: 1
+            effectiveDate: 2024-03-01
+            publicationStatus: published
+            legalBasis: Pure Food Ordinance 1960
+            gazetteReference: SRO-114(I)/2024
+            complianceFeePkr: 25000
+            statutorySlaDays: 15
+            lastChangeReason: Initial publication
+        expect:
+          status: 201
+        capture:
+          requirement:
+            type: pointer
+            pointer: /data/recordId
+      - id: create-prr-ict-rlco-002
+        product: breg
+        as: requirement-seeder
+        method: POST
+        path: /v1/records/requirements
+        headers:
+          Idempotency-Key: seed-prr-ict-rlco-002
+        body:
+          data:
+            reference: PRR-ICT-RLCO-002
+            jurisdiction: PK-ICT
+            instrumentType: registration
+            sector: digital-economy
+            issuingAgency: Pakistan Software Export Board
+            title: IT & Software Export Services Registration
+            summary: Registers eligible exporters for PSEB facilitation services.
+            edition: 2
+            effectiveDate: 2025-04-15
+            publicationStatus: published
+            legalBasis: PSEB Facilitation Rules 2025
+            gazetteReference: SRO-298(I)/2025
+            complianceFeePkr: 5000
+            statutorySlaDays: 7
+            lastChangeReason: Updated digital filing process
+        expect:
+          status: 201
+      - id: create-prr-ict-rlco-003
+        product: breg
+        as: requirement-seeder
+        method: POST
+        path: /v1/records/requirements
+        headers:
+          Idempotency-Key: seed-prr-ict-rlco-003
+        body:
+          data:
+            reference: PRR-ICT-RLCO-003
+            jurisdiction: PK-ICT
+            instrumentType: noc
+            sector: environment
+            issuingAgency: Pakistan Environmental Protection Agency
+            title: Environmental Impact No-Objection Certificate
+            summary: Confirms environmental review for projects requiring federal clearance.
+            edition: 1
+            effectiveDate: 2023-02-01
+            publicationStatus: published
+            legalBasis: Pakistan Environmental Protection Act 1997
+            gazetteReference: SRO-72(I)/2023
+            complianceFeePkr: 100000
+            statutorySlaDays: 30
+            lastChangeReason: Initial publication
+        expect:
+          status: 201
+      - id: create-prr-ict-rlco-004
+        product: breg
+        as: requirement-seeder
+        method: POST
+        path: /v1/records/requirements
+        headers:
+          Idempotency-Key: seed-prr-ict-rlco-004
+        body:
+          data:
+            reference: PRR-ICT-RLCO-004
+            jurisdiction: PK-ICT
+            instrumentType: permit
+            sector: pharmaceuticals
+            issuingAgency: Drug Regulatory Authority of Pakistan
+            title: Cold-Chain & Pharmaceutical Warehouse Permit
+            summary: Permits compliant storage of temperature-controlled pharmaceutical products.
+            edition: 1
+            effectiveDate: 2024-05-20
+            publicationStatus: published
+            legalBasis: DRAP Storage Rules 2024
+            gazetteReference: SRO-410(I)/2024
+            complianceFeePkr: 75000
+            statutorySlaDays: 21
+            lastChangeReason: Initial publication
+        expect:
+          status: 201
+      - id: create-prr-pb-rlco-001
+        product: breg
+        as: requirement-seeder
+        method: POST
+        path: /v1/records/requirements
+        headers:
+          Idempotency-Key: seed-prr-pb-rlco-001
+        body:
+          data:
+            reference: PRR-PB-RLCO-001
+            jurisdiction: PK-PB
+            instrumentType: licence
+            sector: industrial-safety
+            issuingAgency: Punjab Industries Department
+            title: Punjab Industrial Boiler Inspection Certificate
+            summary: Certifies that an industrial boiler passed the required safety inspection.
+            edition: 1
+            effectiveDate: 2024-06-01
+            publicationStatus: published
+            legalBasis: Punjab Boilers Act 2016
+            gazetteReference: PB-GAZ-88/2024
+            complianceFeePkr: 30000
+            statutorySlaDays: 14
+            lastChangeReason: Initial publication
+        expect:
+          status: 201
+      - id: create-prr-pb-rlco-002
+        product: breg
+        as: requirement-seeder
+        method: POST
+        path: /v1/records/requirements
+        headers:
+          Idempotency-Key: seed-prr-pb-rlco-002
+        body:
+          data:
+            reference: PRR-PB-RLCO-002
+            jurisdiction: PK-PB
+            instrumentType: registration
+            sector: retail-trade
+            issuingAgency: Punjab Labour and Human Resource Department
+            title: Punjab Retail Trade Establishment Registration
+            summary: Registers retail establishments under provincial labour administration rules.
+            edition: 1
+            effectiveDate: 2025-01-10
+            publicationStatus: published
+            legalBasis: Punjab Shops and Establishments Ordinance 1969
+            gazetteReference: PB-GAZ-19/2025
+            complianceFeePkr: 2000
+            statutorySlaDays: 5
+            lastChangeReason: Initial publication
+        expect:
+          status: 201
+      - id: refuse-blank-gazette-at-action-boundary
+        product: breg
+        as: editor
+        method: POST
+        path: /v1/actions/correct-published-requirement/proposals
+        headers:
+          Idempotency-Key: refuse-blank-gazette-at-action-boundary
+        body:
+          input:
+            requirementId: "{{requirement}}"
+            summary: Authorises commercial food premises to operate in Islamabad Capital Territory.
+            edition: 2
+            currentEdition: 1
+            effectiveDate: 2026-07-01
+            legalBasis: Pure Food Ordinance 1960
+            gazetteReference: "     "
+            complianceFeePkr: 27500
+            statutorySlaDays: 15
+            lastChangeReason: Verify the native Gazette invariant
+        expect:
+          status: 201
+        capture:
+          blankGazetteProposal:
+            type: pointer
+            pointer: /id
+          blankGazetteEtag:
+            type: header
+            header: etag
+      - id: submit-blank-gazette-is-refused
+        product: breg
+        as: editor
+        method: POST
+        path: "/v1/proposals/{{blankGazetteProposal}}/submit"
+        headers:
+          If-Match: "{{blankGazetteEtag}}"
+          Idempotency-Key: submit-blank-gazette-is-refused
+        body: {}
+        expect:
+          status: 422
+          code: action.refused
+      - id: refuse-skipped-edition-at-action-boundary
+        product: breg
+        as: editor
+        method: POST
+        path: /v1/actions/correct-published-requirement/proposals
+        headers:
+          Idempotency-Key: refuse-skipped-edition-at-action-boundary
+        body:
+          input:
+            requirementId: "{{requirement}}"
+            summary: Authorises commercial food premises to operate in Islamabad Capital Territory.
+            edition: 3
+            currentEdition: 1
+            effectiveDate: 2026-07-01
+            legalBasis: Pure Food Ordinance 1960
+            gazetteReference: SRO-512(I)/2026
+            complianceFeePkr: 27500
+            statutorySlaDays: 15
+            lastChangeReason: Verify the native edition invariant
+        expect:
+          status: 201
+        capture:
+          skippedEditionProposal:
+            type: pointer
+            pointer: /id
+          skippedEditionEtag:
+            type: header
+            header: etag
+      - id: submit-skipped-edition-is-refused
+        product: breg
+        as: editor
+        method: POST
+        path: "/v1/proposals/{{skippedEditionProposal}}/submit"
+        headers:
+          If-Match: "{{skippedEditionEtag}}"
+          Idempotency-Key: submit-skipped-edition-is-refused
+        body: {}
+        expect:
+          status: 422
+          code: action.refused
+      - id: partner-reads-published-edition
+        product: breg
+        as: partner
+        method: GET
+        path: "/v1/records/requirements/{{requirement}}"
+        expect:
+          status: 200
+          json:
+            /data/domainData/reference: PRR-ICT-RLCO-001
+            /data/domainData/edition: 1
+            /data/domainData/gazetteReference: SRO-114(I)/2024
+      - id: other-jurisdiction-cannot-resolve-pk-001
+        product: breg
+        as: outside-partner
+        method: POST
+        path: /v1/records/requirements:lookup
+        body:
+          selector: by-reference
+          values:
+            reference: PRR-ICT-RLCO-001
+        expect:
+          status: 404
+          code: lookup.unresolved

@@ -1,0 +1,1217 @@
+# yaml-language-server: $schema=https://id.registrystack.org/schemas/breg/project/project.v1.schema.json
+apiVersion: id.registrystack.org/formats/breg/project/v1
+kind: BRegProject
+project:
+  id: nairobi-liquorpay
+  canonicalBaseIri: https://liquorpay.nairobi.example.test
+  version: 0.1.0
+  defaultLanguage: en
+  timezone: Africa/Nairobi
+  display:
+    label: Nairobi LiquorPay
+    description: Synthetic KE-015 liquor permits, fee bills, payment receipts, and revocation.
+package:
+  sourceRevision: nairobi-ke-015-0.1.0
+datasets:
+  licensing:
+    display:
+      label: Liquor licensing
+      description: Synthetic establishment permits and authoritative county fee bills.
+reviewAuthorities:
+  casework:
+    protocol: id.registrystack.org/protocols/review/v1
+    display:
+      label: Premises inspection review
+      description: Independent sub-county inspection before a fee becomes payable.
+vocabularies:
+  sub-county:
+    values: [westlands, starehe, langata]
+  licence-category:
+    values: [general-retail, restaurant-hotel, supermarket-off, temporary-event]
+  permit-status:
+    values: [approved-awaiting-payment, issued, revoked]
+  bill-status:
+    values: [due, attempt-pending, paid]
+  revocation-category:
+    values: [licensing-breach, public-safety, non-payment, court-order]
+  seed-variant:
+    values: [issued, due, revoked]
+recordTypes:
+  permit:
+    route: permits
+    primaryDataset: licensing
+    mutationMode: mutable
+    classification: restricted
+    display:
+      label: Liquor permit
+      titleField: business-name
+      description: A synthetic Nairobi liquor permit for one establishment.
+    fields:
+      - id: permit-reference
+        apiName: permitReference
+        type: string
+        required: true
+        minimumLength: 18
+        maximumLength: 64
+        classification: public
+        generate:
+          type: sequence
+          prefix: NCC-LP-2026-
+          minimumDigits: 6
+      - id: applicant-id
+        apiName: applicantId
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 120
+        classification: restricted
+      - id: payment-recorder-id
+        apiName: paymentRecorderId
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 120
+        classification: restricted
+      - id: seed-authority-id
+        apiName: seedAuthorityId
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 120
+        classification: restricted
+      - id: kra-pin
+        apiName: kraPin
+        type: string
+        required: true
+        minimumLength: 5
+        maximumLength: 32
+        classification: restricted
+      - id: contact-phone
+        apiName: contactPhone
+        type: string
+        required: true
+        minimumLength: 5
+        maximumLength: 32
+        classification: restricted
+      - id: business-name
+        apiName: businessName
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 160
+        classification: restricted
+      - id: ubp-reference
+        apiName: ubpReference
+        type: string
+        required: true
+        minimumLength: 8
+        maximumLength: 32
+        classification: restricted
+      - id: premise-address
+        apiName: premiseAddress
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 240
+        classification: restricted
+      - id: office
+        type: vocabulary-code
+        vocabulary: sub-county
+        required: true
+        classification: restricted
+      - id: category
+        type: vocabulary-code
+        vocabulary: licence-category
+        required: true
+        classification: restricted
+      - id: operating-hours
+        apiName: operatingHours
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 80
+        classification: restricted
+      - id: fire-clearance-ref
+        apiName: fireClearanceRef
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 64
+        classification: restricted
+      - id: health-clearance-ref
+        apiName: healthClearanceRef
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 64
+        classification: restricted
+      - id: fee-amount-minor
+        apiName: feeAmountMinor
+        type: int64
+        required: true
+        classification: restricted
+      - id: currency
+        type: string
+        required: true
+        minimumLength: 3
+        maximumLength: 3
+        classification: restricted
+      - id: currency-scale
+        apiName: currencyScale
+        type: int64
+        required: true
+        classification: restricted
+      - id: status
+        type: vocabulary-code
+        vocabulary: permit-status
+        required: true
+        classification: restricted
+      - id: payment-receipt-ref
+        apiName: paymentReceiptRef
+        type: string
+        required: false
+        minimumLength: 1
+        maximumLength: 20
+        classification: restricted
+      - id: valid-from
+        apiName: validFrom
+        type: date
+        required: false
+        classification: restricted
+      - id: valid-until
+        apiName: validUntil
+        type: date
+        required: false
+        classification: restricted
+      - id: revocation-category
+        apiName: revocationCategory
+        type: vocabulary-code
+        vocabulary: revocation-category
+        required: false
+        classification: restricted
+      - id: revocation-reason
+        apiName: revocationReason
+        type: string
+        required: false
+        minimumLength: 1
+        maximumLength: 500
+        classification: restricted
+    constraints:
+      - type: unique
+        fields: [permit-reference]
+      - type: unique
+        fields: [ubp-reference]
+      - type: int-range
+        field: fee-amount-minor
+        minimum: 1
+        maximum: 9007199254740991
+      - type: int-range
+        field: currency-scale
+        minimum: 0
+        maximum: 6
+    lookups:
+      - id: by-permit-reference
+        fields: [permit-reference]
+  fee-bill:
+    route: fee-bills
+    primaryDataset: licensing
+    mutationMode: mutable
+    classification: restricted
+    display:
+      label: Liquor permit fee bill
+      titleField: bill-reference
+      description: The authoritative minor-unit fee and its currently bound provider attempt.
+    fields:
+      - id: bill-reference
+        apiName: billReference
+        type: string
+        required: true
+        minimumLength: 20
+        maximumLength: 64
+        classification: internal
+        generate:
+          type: sequence
+          prefix: NCC-BILL-2026-
+          minimumDigits: 6
+      - id: permit-id
+        apiName: permitId
+        type: reference
+        target: permit
+        required: true
+        classification: restricted
+        relationship:
+          inverseName: feeBill
+      - id: applicant-id
+        apiName: applicantId
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 120
+        classification: restricted
+      - id: payment-recorder-id
+        apiName: paymentRecorderId
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 120
+        classification: restricted
+      - id: seed-authority-id
+        apiName: seedAuthorityId
+        type: string
+        required: true
+        minimumLength: 1
+        maximumLength: 120
+        classification: restricted
+      - id: office
+        type: vocabulary-code
+        vocabulary: sub-county
+        required: true
+        classification: restricted
+      - id: tariff-code
+        apiName: tariffCode
+        type: vocabulary-code
+        vocabulary: licence-category
+        required: true
+        classification: restricted
+      - id: amount-minor
+        apiName: amountMinor
+        type: int64
+        required: true
+        classification: restricted
+      - id: currency
+        type: string
+        required: true
+        minimumLength: 3
+        maximumLength: 3
+        classification: restricted
+      - id: currency-scale
+        apiName: currencyScale
+        type: int64
+        required: true
+        classification: restricted
+      - id: bill-status
+        apiName: billStatus
+        type: vocabulary-code
+        vocabulary: bill-status
+        required: true
+        classification: restricted
+      - id: attempt-count
+        apiName: attemptCount
+        type: int64
+        required: true
+        classification: restricted
+      - id: active-transfer-request-id
+        apiName: activeTransferRequestId
+        type: string
+        required: false
+        minimumLength: 1
+        maximumLength: 50
+        classification: internal
+      - id: active-request-id
+        apiName: activeRequestId
+        type: string
+        required: false
+        minimumLength: 1
+        maximumLength: 12
+        classification: internal
+      - id: active-wire-bill-id
+        apiName: activeWireBillId
+        type: string
+        required: false
+        minimumLength: 1
+        maximumLength: 10
+        classification: internal
+      - id: provider-reference
+        apiName: providerReference
+        type: string
+        required: false
+        minimumLength: 1
+        maximumLength: 20
+        classification: restricted
+      - id: paid-at
+        apiName: paidAt
+        type: string
+        required: false
+        minimumLength: 1
+        maximumLength: 40
+        classification: restricted
+    constraints:
+      - type: unique
+        fields: [bill-reference]
+      - type: unique
+        fields: [permit-id]
+      - type: int-range
+        field: amount-minor
+        minimum: 1
+        maximum: 9007199254740991
+      - type: int-range
+        field: currency-scale
+        minimum: 0
+        maximum: 6
+      - type: int-range
+        field: attempt-count
+        minimum: 0
+        maximum: 100
+    lookups:
+      - id: by-bill-reference
+        fields: [bill-reference]
+actionPlans:
+  assess-authoritative-tariff:
+    runtime: rhai
+    source: plans/assess-authoritative-tariff.rhai
+    entrypoint: plan
+    abi: registry.action-plan/v1
+  issue-paid-permit:
+    runtime: rhai
+    source: plans/issue-paid-permit.rhai
+    entrypoint: plan
+    abi: registry.action-plan/v1
+  seed-permit:
+    runtime: rhai
+    source: plans/seed-demo-permit.rhai
+    entrypoint: plan
+    abi: registry.action-plan/v1
+actions:
+  seed-permit:
+    display:
+      label: Seed synthetic LiquorPay permit
+      description: Create one fixed synthetic demonstration record. This Action is not granted to any human or payment caller.
+      purpose: synthetic-seed
+    execution: { mode: immediate }
+    inputs:
+      - {
+          id: variant,
+          type: vocabulary-code,
+          vocabulary: seed-variant,
+          required: true,
+          classification: public,
+        }
+      - {
+          id: applicant-id,
+          apiName: applicantId,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 120,
+          classification: restricted,
+        }
+    plan:
+      type: scripted
+      actionPlan: seed-permit
+      inputs: [variant, applicant-id]
+      writes:
+        - id: permit
+          target: { recordType: permit }
+          operation: create
+          fields:
+            [
+              applicant-id,
+              payment-recorder-id,
+              seed-authority-id,
+              kra-pin,
+              contact-phone,
+              business-name,
+              ubp-reference,
+              premise-address,
+              office,
+              category,
+              operating-hours,
+              fire-clearance-ref,
+              health-clearance-ref,
+              fee-amount-minor,
+              currency,
+              currency-scale,
+              status,
+              payment-receipt-ref,
+              valid-from,
+              valid-until,
+              revocation-category,
+              revocation-reason,
+            ]
+        - id: bill
+          target: { recordType: fee-bill }
+          operation: create
+          fields:
+            [
+              permit-id,
+              applicant-id,
+              payment-recorder-id,
+              seed-authority-id,
+              office,
+              tariff-code,
+              amount-minor,
+              currency,
+              currency-scale,
+              bill-status,
+              attempt-count,
+              provider-reference,
+              paid-at,
+            ]
+  apply-for-permit:
+    display:
+      label: Apply for a liquor permit
+      description: Freeze an applicant-owned application for one sub-county premises review.
+    execution:
+      mode: proposal
+      proposal:
+        review:
+          type: required
+          authority: casework
+          source: nairobi-permits
+          policy:
+            id: liquor-premises-inspection
+        reviewContext:
+          id: permit-application-context
+          fields:
+            businessName: { type: input, input: business-name }
+            kraPin: { type: input, input: kra-pin }
+            ubpReference: { type: input, input: ubp-reference }
+            premiseAddress: { type: input, input: premise-address }
+            office: { type: input, input: office }
+            category: { type: input, input: category }
+            operatingHours: { type: input, input: operating-hours }
+            fireClearanceRef: { type: input, input: fire-clearance-ref }
+            healthClearanceRef: { type: input, input: health-clearance-ref }
+        retention:
+          mode: retain
+    inputs:
+      - {
+          id: applicant-id,
+          apiName: applicantId,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 120,
+          classification: restricted,
+        }
+      - {
+          id: kra-pin,
+          apiName: kraPin,
+          type: string,
+          required: true,
+          minimumLength: 5,
+          maximumLength: 32,
+          classification: restricted,
+        }
+      - {
+          id: contact-phone,
+          apiName: contactPhone,
+          type: string,
+          required: true,
+          minimumLength: 5,
+          maximumLength: 32,
+          classification: restricted,
+        }
+      - {
+          id: business-name,
+          apiName: businessName,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 160,
+          classification: internal,
+        }
+      - {
+          id: ubp-reference,
+          apiName: ubpReference,
+          type: string,
+          required: true,
+          minimumLength: 8,
+          maximumLength: 32,
+          classification: internal,
+        }
+      - {
+          id: premise-address,
+          apiName: premiseAddress,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 240,
+          classification: internal,
+        }
+      - {
+          id: office,
+          type: vocabulary-code,
+          vocabulary: sub-county,
+          required: true,
+          classification: internal,
+        }
+      - {
+          id: category,
+          type: vocabulary-code,
+          vocabulary: licence-category,
+          required: true,
+          classification: public,
+        }
+      - {
+          id: operating-hours,
+          apiName: operatingHours,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 80,
+          classification: internal,
+        }
+      - {
+          id: fire-clearance-ref,
+          apiName: fireClearanceRef,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 64,
+          classification: restricted,
+        }
+      - {
+          id: health-clearance-ref,
+          apiName: healthClearanceRef,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 64,
+          classification: restricted,
+        }
+    plan:
+      type: scripted
+      actionPlan: assess-authoritative-tariff
+      inputs:
+        [
+          applicant-id,
+          kra-pin,
+          contact-phone,
+          business-name,
+          ubp-reference,
+          premise-address,
+          office,
+          category,
+          operating-hours,
+          fire-clearance-ref,
+          health-clearance-ref,
+        ]
+      writes:
+        - id: permit
+          target: { recordType: permit }
+          operation: create
+          fields:
+            [
+              applicant-id,
+              payment-recorder-id,
+              seed-authority-id,
+              kra-pin,
+              contact-phone,
+              business-name,
+              ubp-reference,
+              premise-address,
+              office,
+              category,
+              operating-hours,
+              fire-clearance-ref,
+              health-clearance-ref,
+              fee-amount-minor,
+              currency,
+              currency-scale,
+              status,
+            ]
+        - id: bill
+          target: { recordType: fee-bill }
+          operation: create
+          fields:
+            [
+              permit-id,
+              applicant-id,
+              payment-recorder-id,
+              seed-authority-id,
+              office,
+              tariff-code,
+              amount-minor,
+              currency,
+              currency-scale,
+              bill-status,
+              attempt-count,
+            ]
+      refusals:
+        - code: tariff-unavailable
+          label: No authoritative tariff is configured for this category.
+  bind-payment-attempt:
+    display:
+      label: Bind hosted payment attempt
+      description: Bind one exact provider request before a receipt can issue a permit.
+    execution: { mode: immediate }
+    inputs:
+      - {
+          id: bill,
+          apiName: billId,
+          type: reference,
+          target: fee-bill,
+          required: true,
+          classification: internal,
+        }
+      - {
+          id: next-attempt-count,
+          apiName: nextAttemptCount,
+          type: int64,
+          required: true,
+          classification: internal,
+        }
+      - {
+          id: transfer-request-id,
+          apiName: transferRequestId,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 50,
+          classification: restricted,
+        }
+      - {
+          id: request-id,
+          apiName: requestId,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 12,
+          classification: restricted,
+        }
+      - {
+          id: wire-bill-id,
+          apiName: wireBillId,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 10,
+          classification: restricted,
+        }
+    commitGuards:
+      targets:
+        - { input: bill, field: bill-status, equals: due, reason: bill-not-due }
+    plan:
+      type: fixed
+      effects:
+        - id: bound-bill
+          target: { fromInput: bill }
+          operation: patch
+          set:
+            bill-status: { value: attempt-pending }
+            attempt-count: { fromInput: next-attempt-count }
+            active-transfer-request-id: { fromInput: transfer-request-id }
+            active-request-id: { fromInput: request-id }
+            active-wire-bill-id: { fromInput: wire-bill-id }
+  record-failed-payment-attempt:
+    display:
+      label: Record failed hosted payment
+      description: Reopen only the currently bound unpaid bill for another attempt.
+    execution: { mode: immediate }
+    inputs:
+      - {
+          id: bill,
+          apiName: billId,
+          type: reference,
+          target: fee-bill,
+          required: true,
+          classification: internal,
+        }
+      - {
+          id: transfer-request-id,
+          apiName: transferRequestId,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 50,
+          classification: restricted,
+        }
+      - {
+          id: request-id,
+          apiName: requestId,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 12,
+          classification: restricted,
+        }
+      - {
+          id: wire-bill-id,
+          apiName: wireBillId,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 10,
+          classification: restricted,
+        }
+    commitGuards:
+      targets:
+        - {
+            input: bill,
+            field: bill-status,
+            equals: attempt-pending,
+            reason: bill-not-pending,
+          }
+        - {
+            input: bill,
+            field: active-transfer-request-id,
+            equalsFromInput: transfer-request-id,
+          }
+        - { input: bill, field: active-request-id, equalsFromInput: request-id }
+        - {
+            input: bill,
+            field: active-wire-bill-id,
+            equalsFromInput: wire-bill-id,
+          }
+    plan:
+      type: fixed
+      effects:
+        - id: reopened-bill
+          target: { fromInput: bill }
+          operation: patch
+          set:
+            bill-status: { value: due }
+  record-fee-receipt-and-issue:
+    display:
+      label: Record verified fee receipt and issue permit
+      description: Atomically pay the exact bound bill and issue its linked permit.
+    execution: { mode: immediate }
+    inputs:
+      - {
+          id: permit,
+          apiName: permitId,
+          type: reference,
+          target: permit,
+          required: true,
+          classification: public,
+        }
+      - {
+          id: bill,
+          apiName: billId,
+          type: reference,
+          target: fee-bill,
+          required: true,
+          classification: public,
+        }
+      - {
+          id: transfer-request-id,
+          apiName: transferRequestId,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 50,
+          classification: restricted,
+        }
+      - {
+          id: request-id,
+          apiName: requestId,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 12,
+          classification: restricted,
+        }
+      - {
+          id: wire-bill-id,
+          apiName: wireBillId,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 10,
+          classification: restricted,
+        }
+      - {
+          id: amount-minor,
+          apiName: amountMinor,
+          type: int64,
+          required: true,
+          classification: internal,
+        }
+      - {
+          id: currency,
+          type: string,
+          required: true,
+          minimumLength: 3,
+          maximumLength: 3,
+          classification: internal,
+        }
+      - {
+          id: currency-scale,
+          apiName: currencyScale,
+          type: int64,
+          required: true,
+          classification: internal,
+        }
+      - {
+          id: payment-receipt-ref,
+          apiName: paymentReceiptRef,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 20,
+          classification: public,
+        }
+      - {
+          id: paid-at,
+          apiName: paidAt,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 40,
+          classification: public,
+        }
+    commitGuards:
+      targets:
+        - {
+            input: permit,
+            field: status,
+            equals: approved-awaiting-payment,
+            reason: permit-not-awaiting-payment,
+          }
+        - { input: bill, field: permit-id, equalsFromInput: permit }
+        - {
+            input: bill,
+            field: bill-status,
+            equals: attempt-pending,
+            reason: bill-not-pending,
+          }
+        - {
+            input: bill,
+            field: active-transfer-request-id,
+            equalsFromInput: transfer-request-id,
+          }
+        - { input: bill, field: active-request-id, equalsFromInput: request-id }
+        - {
+            input: bill,
+            field: active-wire-bill-id,
+            equalsFromInput: wire-bill-id,
+          }
+        - { input: bill, field: amount-minor, equalsFromInput: amount-minor }
+        - { input: bill, field: currency, equalsFromInput: currency }
+        - {
+            input: bill,
+            field: currency-scale,
+            equalsFromInput: currency-scale,
+          }
+    plan:
+      type: scripted
+      actionPlan: issue-paid-permit
+      inputs: [permit, bill, payment-receipt-ref, paid-at]
+      writes:
+        - id: issued-permit
+          target: { fromInput: permit }
+          operation: patch
+          fields: [status, payment-receipt-ref, valid-from, valid-until]
+        - id: paid-bill
+          target: { fromInput: bill }
+          operation: patch
+          fields: [bill-status, provider-reference, paid-at]
+  revoke-permit:
+    display:
+      label: Revoke issued liquor permit
+      description: Record a bounded public revocation reason for one issued permit.
+    execution: { mode: immediate }
+    inputs:
+      - {
+          id: permit,
+          apiName: permitId,
+          type: reference,
+          target: permit,
+          required: true,
+          classification: internal,
+        }
+      - {
+          id: revocation-category,
+          apiName: revocationCategory,
+          type: vocabulary-code,
+          vocabulary: revocation-category,
+          required: true,
+          classification: public,
+        }
+      - {
+          id: revocation-reason,
+          apiName: revocationReason,
+          type: string,
+          required: true,
+          minimumLength: 1,
+          maximumLength: 500,
+          classification: public,
+        }
+    commitGuards:
+      targets:
+        - {
+            input: permit,
+            field: status,
+            equals: issued,
+            reason: permit-not-issued,
+          }
+    plan:
+      type: fixed
+      effects:
+        - id: revoked-permit
+          target: { fromInput: permit }
+          operation: patch
+          set:
+            status: { value: revoked }
+            revocation-category: { fromInput: revocation-category }
+            revocation-reason: { fromInput: revocation-reason }
+accessProfiles:
+  demo-seeder:
+    actorKind: service
+    principalClaim: sub
+    requesterClients: [liquorpay-demo-seeder]
+    requiredScopes: [registry:demo:seed]
+    requiredPurposes: [synthetic-seeding]
+    permissions:
+      actions:
+        - action: seed-permit
+          operations: [invoke]
+          targets:
+            - {
+                recordType: permit,
+                rowBoundaries:
+                  [{ field: seed-authority-id, claim: sub, operator: equals }],
+              }
+            - {
+                recordType: fee-bill,
+                rowBoundaries:
+                  [{ field: seed-authority-id, claim: sub, operator: equals }],
+              }
+          results: [permit, bill]
+  permit-applicant:
+    actorKind: human
+    principalClaim: sub
+    requesterClients: [permit-applicant]
+    requiredScopes: [registry:permit:apply]
+    permissions:
+      records:
+        - recordType: permit
+          operations: [get, list]
+          readableFields:
+            [
+              permit-reference,
+              business-name,
+              ubp-reference,
+              office,
+              category,
+              fee-amount-minor,
+              currency,
+              currency-scale,
+              status,
+              payment-receipt-ref,
+              valid-from,
+              valid-until,
+              revocation-category,
+              revocation-reason,
+            ]
+          filterableFields: [permit-reference]
+          rowBoundaries: [{ field: applicant-id, claim: sub, operator: equals }]
+        - recordType: fee-bill
+          operations: [get, list]
+          readableFields:
+            [
+              bill-reference,
+              permit-id,
+              office,
+              tariff-code,
+              amount-minor,
+              currency,
+              currency-scale,
+              bill-status,
+              attempt-count,
+              active-transfer-request-id,
+              active-request-id,
+              active-wire-bill-id,
+              provider-reference,
+              paid-at,
+            ]
+          filterableFields: [bill-reference]
+          rowBoundaries: [{ field: applicant-id, claim: sub, operator: equals }]
+      actions:
+        - action: apply-for-permit
+          operations: [start]
+          targets:
+            - recordType: permit
+              rowBoundaries:
+                [{ field: applicant-id, claim: sub, operator: equals }]
+            - recordType: fee-bill
+              rowBoundaries:
+                [{ field: applicant-id, claim: sub, operator: equals }]
+      proposals:
+        - action: apply-for-permit
+          operations: [get, list, edit, submit, cancel, get-review-status]
+          readableInputs:
+            [
+              applicant-id,
+              kra-pin,
+              contact-phone,
+              business-name,
+              ubp-reference,
+              premise-address,
+              office,
+              category,
+              operating-hours,
+              fire-clearance-ref,
+              health-clearance-ref,
+            ]
+          party: owner
+          targets:
+            - recordType: permit
+              rowBoundaries:
+                [{ field: applicant-id, claim: sub, operator: equals }]
+            - recordType: fee-bill
+              rowBoundaries:
+                [{ field: applicant-id, claim: sub, operator: equals }]
+  permit-reviewer:
+    actorKind: human
+    principalClaim: sub
+    requesterClients: [permit-reviewer]
+    requiredScopes: [registry:permit:review]
+    permissions:
+      proposals:
+        - action: apply-for-permit
+          operations: [get-review-context]
+          readableContextFields:
+            [
+              businessName,
+              kraPin,
+              ubpReference,
+              premiseAddress,
+              office,
+              category,
+              operatingHours,
+              fireClearanceRef,
+              healthClearanceRef,
+            ]
+          targets:
+            - recordType: permit
+              rowBoundaries:
+                [{ field: office, claim: registry_office, operator: equals }]
+            - recordType: fee-bill
+              rowBoundaries:
+                [{ field: office, claim: registry_office, operator: equals }]
+  permit-revoker:
+    actorKind: human
+    principalClaim: sub
+    requesterClients: [permit-revoker]
+    requiredScopes: [registry:permit:revoke]
+    permissions:
+      records:
+        - recordType: permit
+          operations: [list]
+          readableFields: [permit-reference, business-name, office, status]
+          filterableFields: [permit-reference]
+          rowBoundaries:
+            [{ field: office, claim: registry_office, operator: equals }]
+      actions:
+        - action: revoke-permit
+          operations: [invoke]
+          targets:
+            - recordType: permit
+              rowBoundaries:
+                [{ field: office, claim: registry_office, operator: equals }]
+          results: [revoked-permit]
+  inspector-preview-anchor:
+    actorKind: human
+    principalClaim: sub
+    requesterClients: [permit-inspector]
+    requiredScopes: [evidence:request]
+    permissions:
+      records:
+        - recordType: permit
+          operations: [list]
+          readableFields: [permit-reference]
+          rowBoundaries: [{ field: applicant-id, claim: sub, operator: equals }]
+  payment-recorder:
+    actorKind: service
+    principalClaim: sub
+    requesterClients: [nairobi-ke-015-functions-payment-recorder]
+    requiredScopes: [registry:payment:record]
+    requiredPurposes: [payment-processing]
+    permissions:
+      actions:
+        - action: bind-payment-attempt
+          operations: [invoke]
+          targets:
+            [
+              {
+                recordType: fee-bill,
+                rowBoundaries:
+                  [
+                    {
+                      field: payment-recorder-id,
+                      claim: sub,
+                      operator: equals,
+                    },
+                  ],
+              },
+            ]
+          results: [bound-bill]
+        - action: record-failed-payment-attempt
+          operations: [invoke]
+          targets:
+            [
+              {
+                recordType: fee-bill,
+                rowBoundaries:
+                  [
+                    {
+                      field: payment-recorder-id,
+                      claim: sub,
+                      operator: equals,
+                    },
+                  ],
+              },
+            ]
+          results: [reopened-bill]
+        - action: record-fee-receipt-and-issue
+          operations: [invoke]
+          targets:
+            - {
+                recordType: permit,
+                rowBoundaries:
+                  [
+                    {
+                      field: payment-recorder-id,
+                      claim: sub,
+                      operator: equals,
+                    },
+                  ],
+              }
+            - {
+                recordType: fee-bill,
+                rowBoundaries:
+                  [
+                    {
+                      field: payment-recorder-id,
+                      claim: sub,
+                      operator: equals,
+                    },
+                  ],
+              }
+          results: [issued-permit, paid-bill]
+  casework-review-status:
+    actorKind: service
+    principalClaim: sub
+    requesterClients: [casework-service]
+    requiredScopes: [registry:proposal:review-status]
+    permissions:
+      proposals:
+        - action: apply-for-permit
+          operations: [get-review-status]
+          reviewAuthority: casework
+  evidence-source:
+    actorKind: service
+    principalClaim: sub
+    requesterClients: [evidence-source]
+    requiredScopes: [registry:evidence:lookup]
+    requiredPurposes: [evidence-source-read]
+    permissions:
+      records:
+        - recordType: permit
+          operations: [lookup]
+          readableFields:
+            [
+              permit-reference,
+              business-name,
+              ubp-reference,
+              category,
+              office,
+              status,
+              valid-from,
+              valid-until,
+              revocation-reason,
+            ]
+          lookups: [{ selector: by-permit-reference, valueOrigin: request }]
+          rowBoundaries: unrestricted
