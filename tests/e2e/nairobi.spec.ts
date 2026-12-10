@@ -84,23 +84,37 @@ async function submitApplication(
   await page
     .getByLabel("Public health clearance reference")
     .fill(establishment.healthClearanceRef);
-  const submissionPromise = page.waitForResponse(
-    (response) =>
-      response.url().endsWith("/api/functions/submit-permit-application") &&
-      response.request().method() === "POST",
-  );
-  await page
-    .getByRole("button", { name: "Submit for premises review" })
-    .click();
-  const submission = await submissionPromise;
-  const submitted = (await submission.json()) as { proposalId?: string };
-  expect(submission.status(), JSON.stringify(submitted)).toBe(201);
-  expect(submitted.proposalId).toMatch(
+  let captured: { status: number; body: { proposalId?: string } } | undefined;
+  const endpoint = "**/api/functions/submit-permit-application";
+  await page.route(endpoint, async (route) => {
+    if (route.request().method() !== "POST") {
+      await route.continue();
+      return;
+    }
+    const response = await route.fetch();
+    const text = await response.text();
+    captured = {
+      status: response.status(),
+      body: JSON.parse(text) as { proposalId?: string },
+    };
+    await route.fulfill({ response, body: text });
+  });
+  try {
+    await page
+      .getByRole("button", { name: "Submit for premises review" })
+      .click();
+    await expect(page.getByRole("status")).toContainText(
+      "Application submitted",
+    );
+  } finally {
+    await page.unroute(endpoint);
+  }
+  expect(captured?.status, JSON.stringify(captured?.body)).toBe(201);
+  expect(captured?.body.proposalId).toMatch(
     /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/,
   );
-  await expect(page.getByRole("status")).toContainText("Application submitted");
   await expect(page.getByText(businessName, { exact: true })).toBeVisible();
-  return { businessName, proposalId: submitted.proposalId! };
+  return { businessName, proposalId: captured!.body.proposalId! };
 }
 
 async function assertSeedDashboard(page: Page) {
@@ -228,20 +242,34 @@ async function completeHostedDecision(page: Page, decision: "Pay" | "Decline") {
       url.searchParams.get("paymentReturn") === "1"
     );
   });
-  const confirmation = page.waitForResponse(
-    (response) =>
-      response.url().endsWith("/api/functions/confirm-fee-payment") &&
-      response.request().method() === "POST",
-  );
-  await page.getByRole("button", { name: decision, exact: true }).click();
-  const [navigation, response] = await Promise.all([
-    returnNavigation,
-    confirmation,
-  ]);
+  let confirmed: { status: number; text: string } | undefined;
+  const confirmEndpoint = "**/api/functions/confirm-fee-payment";
+  await page.route(confirmEndpoint, async (route) => {
+    if (route.request().method() !== "POST") {
+      await route.continue();
+      return;
+    }
+    const response = await route.fetch();
+    const text = await response.text();
+    confirmed = { status: response.status(), text };
+    await route.fulfill({ response, body: text });
+  });
+  let navigation;
+  try {
+    const confirmation = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/functions/confirm-fee-payment") &&
+        response.request().method() === "POST",
+    );
+    await page.getByRole("button", { name: decision, exact: true }).click();
+    [navigation] = await Promise.all([returnNavigation, confirmation]);
+  } finally {
+    await page.unroute(confirmEndpoint);
+  }
   expect(navigation.redirectedFrom()?.url()).toMatch(
     /^http:\/\/127\.0\.0\.1:8008\/pay\//,
   );
-  expect(response.status(), await response.text()).toBe(200);
+  expect(confirmed?.status, confirmed?.text).toBe(200);
   await expect(page).toHaveURL(new URL("/", application).href);
 }
 

@@ -283,16 +283,27 @@ test("@gate9 Gazette invariant, edition visibility and two-stage separation of d
     expect(await edition(partner.page, "PRR-ICT-RLCO-001")).toBe("1");
 
     task = await refreshUntilTask(reviewer.page, "AKTU validation · 3 days");
-    const separationResponse = reviewer.page.waitForResponse((response) =>
-      response.url().includes("/api/functions/claim-validation"),
-    );
-    await task.getByRole("button", { name: "Claim task" }).click();
-    const refusal = await separationResponse;
-    expect(refusal.status()).toBe(409);
-    expect((await refusal.json()).code).toBe("review.separation-of-duties");
-    await expect(task.locator('[data-testid="decision-status"]')).toContainText(
-      "409 Separation of duties",
-    );
+    let refusal: { status: number; code?: string } | undefined;
+    const claimEndpoint = "**/api/functions/claim-validation";
+    await reviewer.page.route(claimEndpoint, async (route) => {
+      const response = await route.fetch();
+      const text = await response.text();
+      refusal = {
+        status: response.status(),
+        code: (JSON.parse(text) as { code?: string }).code,
+      };
+      await route.fulfill({ response, body: text });
+    });
+    try {
+      await task.getByRole("button", { name: "Claim task" }).click();
+      await expect(
+        task.locator('[data-testid="decision-status"]'),
+      ).toContainText("409 Separation of duties");
+    } finally {
+      await reviewer.page.unroute(claimEndpoint);
+    }
+    expect(refusal?.status).toBe(409);
+    expect(refusal?.code).toBe("review.separation-of-duties");
     await captureScreenshot(reviewer.page, "pakistan-separation-of-duties");
 
     const validator = await session(
