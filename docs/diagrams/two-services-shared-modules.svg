@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 376" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect width="1100" height="376" fill="#FFFFFF" rx="6" stroke="#DCE1EC" stroke-width="1"/>
+
+  <!-- Left panel: Two reference services on the same 5 module columns -->
+  <rect x="14" y="12" width="748" height="352" rx="6" fill="#F5F2ED" stroke="#DCE1EC"/>
+  <text x="28" y="36" font-size="14.2" font-weight="700" fill="#1A3163">Two reference services wired on the same unmodified modules</text>
+  <text x="28" y="53" font-size="10.8" fill="#5B6784">Different jurisdictions, roles, and statutory workflows configured from shared runtime binaries</text>
+
+  <rect x="34" y="66" width="135" height="28" rx="4" fill="#E9E2DA" stroke="#DCE1EC"/>
+  <text x="101.5" y="84" font-size="10.6" font-weight="700" fill="#1A3163" text-anchor="middle">Session &amp; OIDC</text>
+
+  <rect x="177" y="66" width="135" height="28" rx="4" fill="#E9E2DA" stroke="#DCE1EC"/>
+  <text x="244.5" y="84" font-size="10.6" font-weight="700" fill="#1A3163" text-anchor="middle">Pages &amp; functions</text>
+
+  <rect x="320" y="66" width="135" height="28" rx="4" fill="#E9E2DA" stroke="#DCE1EC"/>
+  <text x="387.5" y="84" font-size="10.6" font-weight="700" fill="#1A3163" text-anchor="middle">BReg records</text>
+
+  <rect x="463" y="66" width="135" height="28" rx="4" fill="#E9E2DA" stroke="#DCE1EC"/>
+  <text x="530.5" y="84" font-size="10.6" font-weight="700" fill="#1A3163" text-anchor="middle">Casework reviews</text>
+
+  <rect x="606" y="66" width="135" height="28" rx="4" fill="#E9E2DA" stroke="#DCE1EC"/>
+  <text x="673.5" y="84" font-size="10.6" font-weight="700" fill="#1A3163" text-anchor="middle">Evidence proofs</text>
+
+  <!-- KE-015 row -->
+  <rect x="26" y="102" width="724" height="118" rx="5" fill="#FFFFFF" stroke="#1A3163" stroke-width="1.4"/>
+  <rect x="34" y="112" width="58" height="20" rx="4" fill="#1A3163"/>
+  <text x="63" y="126" font-size="10.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">KE-015</text>
+  <text x="102" y="126.5" font-size="12.6" font-weight="700" fill="#1A3163">Nairobi LiquorPay</text>
+  <text x="738" y="126" font-size="10.2" font-weight="600" fill="#5B6784" text-anchor="end">Municipal G2B service • applicant, officer &amp; inspector</text>
+
+  <rect x="34" y="141" width="135" height="68" rx="4" fill="#F5F2ED" stroke="#DCE1EC"/>
+  <text x="43" y="160" font-size="10.8" font-weight="700" fill="#1A3163">eSignet stand-in</text>
+  <text x="43" y="178" font-size="9.8" fill="#3A4663">Citizen &amp; staff OIDC</text>
+  <text x="43" y="194" font-size="9.8" font-weight="600" fill="#5B6784">Row &amp; office claims</text>
+
+  <rect x="177" y="141" width="135" height="68" rx="4" fill="#F5F2ED" stroke="#DCE1EC"/>
+  <text x="186" y="160" font-size="10.8" font-weight="700" fill="#1A3163">4 web views</text>
+  <text x="186" y="178" font-size="9.8" fill="#3A4663">Apply, inspect &amp; pay</text>
+  <text x="186" y="194" font-size="9.8" font-weight="600" fill="#5B6784">5 scoped functions</text>
+
+  <rect x="320" y="141" width="135" height="68" rx="4" fill="#F5F2ED" stroke="#DCE1EC"/>
+  <text x="329" y="160" font-size="10.8" font-weight="700" fill="#1A3163">Permits &amp; bills</text>
+  <text x="329" y="178" font-size="9.8" fill="#3A4663">23 governed fields</text>
+  <text x="329" y="194" font-size="9.8" font-weight="600" fill="#5B6784">P2G receipt &amp; revoke</text>
+
+  <rect x="463" y="141" width="135" height="68" rx="4" fill="#F5F2ED" stroke="#DCE1EC"/>
+  <text x="472" y="160" font-size="10.8" font-weight="700" fill="#1A3163">Premises review</text>
+  <text x="472" y="178" font-size="9.8" fill="#3A4663">Sub-county queue</text>
+  <text x="472" y="194" font-size="9.8" font-weight="600" fill="#5B6784">14-day statutory SLA</text>
+
+  <rect x="606" y="141" width="135" height="68" rx="4" fill="#F5F2ED" stroke="#DCE1EC"/>
+  <text x="615" y="160" font-size="10.8" font-weight="700" fill="#1A3163">QR permit check</text>
+  <text x="615" y="178" font-size="9.8" fill="#3A4663">ES256 signed status</text>
+  <text x="615" y="194" font-size="9.8" font-weight="600" fill="#5B6784">Withholds 6 PII fields</text>
+
+  <!-- PK-001 row -->
+  <rect x="26" y="232" width="724" height="118" rx="5" fill="#FFFFFF" stroke="#1A3163" stroke-width="1.4"/>
+  <rect x="34" y="242" width="58" height="20" rx="4" fill="#1A3163"/>
+  <text x="63" y="256" font-size="10.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">PK-001</text>
+  <text x="102" y="256.5" font-size="12.6" font-weight="700" fill="#1A3163">Pakistan Regulatory Registry</text>
+  <text x="738" y="256" font-size="10.2" font-weight="600" fill="#5B6784" text-anchor="end">National G2G register • partner, editor &amp; 2-stage reviewers</text>
+
+  <rect x="34" y="271" width="135" height="68" rx="4" fill="#F5F2ED" stroke="#DCE1EC"/>
+  <text x="43" y="290" font-size="10.8" font-weight="700" fill="#1A3163">Session + OIDC</text>
+  <text x="43" y="308" font-size="9.8" fill="#3A4663">5 institutional roles</text>
+  <text x="43" y="324" font-size="9.8" font-weight="600" fill="#5B6784">Jurisdiction claims</text>
+
+  <rect x="177" y="271" width="135" height="68" rx="4" fill="#F5F2ED" stroke="#DCE1EC"/>
+  <text x="186" y="290" font-size="10.8" font-weight="700" fill="#1A3163">Catalog &amp; desks</text>
+  <text x="186" y="308" font-size="9.8" fill="#3A4663">CSV &amp; JSON export</text>
+  <text x="186" y="324" font-size="9.8" font-weight="600" fill="#5B6784">Amendment review UI</text>
+
+  <rect x="320" y="271" width="135" height="68" rx="4" fill="#F5F2ED" stroke="#DCE1EC"/>
+  <text x="329" y="290" font-size="10.8" font-weight="700" fill="#1A3163">Rule editions</text>
+  <text x="329" y="308" font-size="9.8" fill="#3A4663">Gazette edition 1 to 2</text>
+  <text x="329" y="324" font-size="9.8" font-weight="600" fill="#5B6784">Drafts concealed</text>
+
+  <rect x="463" y="271" width="135" height="68" rx="4" fill="#F5F2ED" stroke="#DCE1EC"/>
+  <text x="472" y="290" font-size="10.8" font-weight="700" fill="#1A3163">2-stage review</text>
+  <text x="472" y="308" font-size="9.8" fill="#3A4663">Technical to AKTU</text>
+  <text x="472" y="324" font-size="9.8" font-weight="600" fill="#5B6784">409 same-user block</text>
+
+  <rect x="606" y="271" width="135" height="68" rx="4" fill="#F5F2ED" stroke="#DCE1EC"/>
+  <text x="615" y="290" font-size="10.8" font-weight="700" fill="#1A3163">Published edition</text>
+  <text x="615" y="308" font-size="9.8" fill="#3A4663">Live ES256 proof</text>
+  <text x="615" y="324" font-size="9.8" font-weight="600" fill="#5B6784">Blocks unpublished</text>
+
+  <!-- Right panel: Unchanged binaries vs authored per service -->
+  <rect x="776" y="12" width="310" height="352" rx="6" fill="#1A3163"/>
+  <text x="794" y="38" font-size="13.8" font-weight="700" fill="#FFFFFF">Shared binaries vs service config</text>
+
+  <rect x="792" y="54" width="278" height="140" rx="5" fill="#142650" stroke="#94ABDD" stroke-opacity="0.45"/>
+  <text x="806" y="75" font-size="10.0" font-weight="700" letter-spacing="0.04em" fill="#94ABDD">REUSED UNCHANGED (0 CODE EDITS)</text>
+  <g font-size="10.6" fill="#FFFFFF">
+    <text x="806" y="97">• Registry Session (OIDC &amp; cookies)</text>
+    <text x="806" y="118">• Base Registry Engine (PostgreSQL)</text>
+    <text x="806" y="139">• Registry Casework (PostgreSQL)</text>
+    <text x="806" y="160">• Registry Evidence (ES256 proofs)</text>
+    <text x="806" y="181">• @registrystack/client (function SDK)</text>
+  </g>
+
+  <rect x="792" y="206" width="278" height="144" rx="5" fill="#142650" stroke="#F5574E" stroke-width="1.3"/>
+  <text x="806" y="227" font-size="10.0" font-weight="700" letter-spacing="0.04em" fill="#F5574E">AUTHORED PER SERVICE</text>
+  <g font-size="10.6" fill="#E9E2DA">
+    <text x="806" y="249">• Service assembly (service.yaml)</text>
+    <text x="806" y="270">• Schemas, fees &amp; privacy (registry.yaml)</text>
+    <text x="806" y="291">• Review stages &amp; SLAs (casework.yaml)</text>
+    <text x="806" y="312">• Minimized assertions (evidence.yaml)</text>
+    <text x="806" y="333">• Thin web screens &amp; scoped functions</text>
+  </g>
+</svg>

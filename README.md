@@ -8,6 +8,8 @@ Two services use the same Registry Stack binaries. [Nairobi LiquorPay](services/
 
 Start with each service's `service.yaml` to see its Registry Stack products, roles, and functions.
 
+![Two reference services wired on the same unmodified modules](docs/diagrams/two-services-shared-modules.svg)
+
 ## Explore the code (5-minute tour)
 
 | What to inspect                                                   | Files                                                                                                                                                                                                                                                              |
@@ -18,6 +20,12 @@ Start with each service's `service.yaml` to see its Registry Stack products, rol
 | Review queues, statutory SLAs, and two-stage separation of duties | [`services/pakistan-pk-001/casework/casework.yaml`](services/pakistan-pk-001/casework/casework.yaml) · [`services/nairobi-ke-015/casework/casework.yaml`](services/nairobi-ke-015/casework/casework.yaml)                                                          |
 | Server-side P2G payment check and `ES256` signed proofs           | [`confirm-fee-payment/handler.ts`](services/nairobi-ke-015/functions/confirm-fee-payment/handler.ts) · [`verify-permit-qr/handler.ts`](services/nairobi-ke-015/functions/verify-permit-qr/handler.ts) · [`support/verify-evidence.ts`](support/verify-evidence.ts) |
 | Local GovStack P2G fee-collection simulator                       | [`mocks/payment-simulator/README.md`](mocks/payment-simulator/README.md) · [`mocks/payment-simulator/P2G-SPEC.md`](mocks/payment-simulator/P2G-SPEC.md)                                                                                                            |
+
+## Runtime architecture
+
+`rstack dev` runs the four shared modules against isolated PostgreSQL state while `dev.yaml` binds OIDC sign-in and the TCP payment rail to local loopback stand-ins. See [docs/architecture.md](docs/architecture.md) for trust boundaries and deployment seams.
+
+![Runtime architecture and external DPI seams](docs/diagrams/runtime-architecture.svg)
 
 ## Run locally
 
