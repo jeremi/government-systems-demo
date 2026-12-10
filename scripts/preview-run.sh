@@ -31,7 +31,7 @@ payment_pid_matches() {
 	[[ "$pid" =~ ^[0-9]+$ && "$pid" -gt 1 ]] || return 1
 	local command
 	command=$(ps -p "$pid" -o command=) || return 1
-	[[ "$command" == *"payment-simulator serve"* && "$command" == *"$demo_run_dir/payment.sqlite"* ]]
+	[[ "$command" == *"payment-simulator serve"* && "$command" == *"$demo_run_dir/payment"*".sqlite"* ]]
 }
 
 payment_origin=http://127.0.0.1:8008
@@ -61,8 +61,17 @@ stop_payment() {
 start_payment() {
 	local project="$1"
 	local origin="$2"
+	local run_id="$3"
+	local db="$demo_run_dir/payment-${run_id}.sqlite"
 	local file="$demo_run_dir/payment.pid"
-	if [[ -s "$file" ]] && payment_pid_matches && payment_ready; then return 0; fi
+	if [[ -s "$file" ]] && payment_pid_matches && payment_ready; then
+		local current_cmd
+		current_cmd=$(ps -p "$(<"$file")" -o command= 2>/dev/null || true)
+		if [[ "$current_cmd" == *"$db"* && "$current_cmd" == *"${origin}?paymentReturn=1"* ]]; then
+			return 0
+		fi
+		stop_payment
+	fi
 	# Reserve-test only. A service already on port 8008 is left alone.
 	node --input-type=module <<'NODE' || return 1
 import { createServer } from "node:net";
@@ -76,7 +85,7 @@ NODE
 	nohup uv --directory "$demo_root/mocks/payment-simulator" run --locked --no-sync \
 		payment-simulator serve --host 127.0.0.1 --port 8008 --currency KES:2 \
 		--tenant nairobi-county --biller NCCG-LIQUORPAY \
-		--database "$demo_run_dir/payment.sqlite" --token-file "$project/fixture/payment-gateway-token" \
+		--database "$db" --token-file "$project/fixture/payment-gateway-token" \
 		--return-url "${origin}?paymentReturn=1" >"$demo_run_dir/payment.log" 2>&1 </dev/null &
 	printf '%s\n' "$!" >"$file"
 	local _step
@@ -127,8 +136,11 @@ start_preview() {
 		ready_report "$demo_run_dir/status-$name.json"; then
 		origin=$(jq -er .application "$report")
 	else
+		if [[ "$name" == nairobi ]]; then
+			stop_payment
+		fi
 		stop_preview "$name"
-		if ! stack --format json dev start "$project" --ttl "${DEMO_TTL:-4h}" --no-watch >"$report"; then
+		if ! stack --format json dev start "$project" --clean --ttl "${DEMO_TTL:-4h}" --no-watch >"$report"; then
 			stop_preview "$name"
 			printf 'Registry Stack start failed. See %s.\n' "$report" >&2
 			return 1
@@ -138,9 +150,10 @@ start_preview() {
 			printf 'Expected one Session preview with managed Evidence and passing startup journeys.\n' >&2
 			return 1
 		fi
+		id=$(jq -er .run_id "$report")
 		origin=$(jq -er .application "$report")
 	fi
-	if [[ "$name" == nairobi ]] && ! start_payment "$project" "$origin"; then
+	if [[ "$name" == nairobi ]] && ! start_payment "$project" "$origin" "$id"; then
 		stop_preview "$name"
 		stop_payment
 		return 1
