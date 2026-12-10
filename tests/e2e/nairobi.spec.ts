@@ -38,23 +38,52 @@ async function staffContext(
   return { context, page };
 }
 
-async function submitApplication(page: Page, suffix: string) {
-  const businessName = `Kilimani Test Lounge ${suffix}`;
+interface EstablishmentDetails {
+  businessName: string;
+  ubpReference: string;
+  kraPin: string;
+  fireClearanceRef: string;
+  healthClearanceRef: string;
+}
+
+const gate6Establishment: EstablishmentDetails = {
+  businessName: "Parklands Heritage Grill",
+  ubpReference: "UBP-NBO-51820",
+  kraPin: "P051820914K",
+  fireClearanceRef: "FIRE-2026-5182",
+  healthClearanceRef: "HEALTH-2026-5182",
+};
+
+const gate7Establishment: EstablishmentDetails = {
+  businessName: "Riverside Jazz Bistro",
+  ubpReference: "UBP-NBO-62410",
+  kraPin: "P062410832K",
+  fireClearanceRef: "FIRE-2026-6241",
+  healthClearanceRef: "HEALTH-2026-6241",
+};
+
+async function submitApplication(
+  page: Page,
+  establishment: EstablishmentDetails,
+) {
+  const { businessName } = establishment;
   await page.getByRole("button", { name: "New permit application" }).click();
   await page.getByLabel("Business name").fill(businessName);
-  await page.getByLabel("KRA PIN").fill(`P${suffix.toUpperCase()}K`);
+  await page.getByLabel("KRA PIN").fill(establishment.kraPin);
   await page.getByLabel("Contact phone").fill("+254700000111");
   await page
     .getByLabel("Unified business permit reference")
-    .fill(`UBP-NBO-${suffix}`);
+    .fill(establishment.ubpReference);
   await page.getByLabel("Premises address").fill("Kilimani Road, Westlands");
   await page.getByLabel("Sub-county").selectOption("westlands");
   await page.getByLabel("Licence category").selectOption("restaurant-hotel");
   await page.getByLabel("Operating hours").fill("10:00 to 22:00");
-  await page.getByLabel("Fire clearance reference").fill(`FIRE-${suffix}`);
+  await page
+    .getByLabel("Fire clearance reference")
+    .fill(establishment.fireClearanceRef);
   await page
     .getByLabel("Public health clearance reference")
-    .fill(`HEALTH-${suffix}`);
+    .fill(establishment.healthClearanceRef);
   const submissionPromise = page.waitForResponse(
     (response) =>
       response.url().endsWith("/api/functions/submit-permit-application") &&
@@ -124,26 +153,40 @@ async function approveApplication(page: Page, businessName: string) {
 }
 
 async function findTaskRef(page: Page, businessName: string) {
-  return page.evaluate(async (name) => {
-    const query = new URLSearchParams({ queue: "permit-applications" });
-    const listed = await fetch(`/registry/casework/v1/review-tasks?${query}`, {
-      headers: { Accept: "application/json", "Registry-Client": "page" },
-    });
-    if (!listed.ok) throw new Error("review-list");
-    const body = (await listed.json()) as {
-      items: { taskId: string; revision: number }[];
-    };
-    for (const task of body.items) {
-      const response = await fetch(
-        `/registry/casework/v1/review-tasks/${encodeURIComponent(task.taskId)}/context`,
-        { headers: { Accept: "application/json", "Registry-Client": "page" } },
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline) {
+    const found = await page.evaluate(async (name) => {
+      const query = new URLSearchParams({ queue: "permit-applications" });
+      const listed = await fetch(
+        `/registry/casework/v1/review-tasks?${query}`,
+        {
+          headers: { Accept: "application/json", "Registry-Client": "page" },
+        },
       );
-      if (response.ok && JSON.stringify(await response.json()).includes(name)) {
-        return task;
+      if (!listed.ok) throw new Error("review-list");
+      const body = (await listed.json()) as {
+        items: { taskId: string; revision: number }[];
+      };
+      for (const task of body.items) {
+        const response = await fetch(
+          `/registry/casework/v1/review-tasks/${encodeURIComponent(task.taskId)}/context`,
+          {
+            headers: { Accept: "application/json", "Registry-Client": "page" },
+          },
+        );
+        if (
+          response.ok &&
+          JSON.stringify(await response.json()).includes(name)
+        ) {
+          return task;
+        }
       }
-    }
-    throw new Error("review-task-not-found");
-  }, businessName);
+      return null;
+    }, businessName);
+    if (found) return found;
+    await page.waitForTimeout(250);
+  }
+  throw new Error("review-task-not-found");
 }
 
 async function refreshUntilFeeDue(page: Page, businessName: string) {
@@ -205,9 +248,9 @@ async function completeHostedDecision(page: Page, decision: "Pay" | "Decline") {
 async function verifyIssued(
   page: Page,
   browser: Browser,
-  businessName: string,
-  suffix: string,
+  establishment: EstablishmentDetails,
 ) {
+  const { businessName } = establishment;
   const permit = page
     .locator("[data-permit]")
     .filter({ hasText: businessName });
@@ -230,10 +273,10 @@ async function verifyIssued(
     await expect(verifier.page.getByText(label, { exact: true })).toBeVisible();
   }
   for (const restrictedValue of [
-    `P${suffix.toUpperCase()}K`,
+    establishment.kraPin,
     "+254700000111",
-    `FIRE-${suffix}`,
-    `HEALTH-${suffix}`,
+    establishment.fireClearanceRef,
+    establishment.healthClearanceRef,
   ]) {
     await expect(verifier.page.locator("body")).not.toContainText(
       restrictedValue,
@@ -247,10 +290,12 @@ async function verifyIssued(
 test("@gate6 applicant, officer, hosted payment, permit and signed verifier happy path", async ({
   browser,
 }) => {
-  const suffix = crypto.randomUUID().replaceAll("-", "").slice(0, 8);
   const applicant = await applicantContext(browser);
   await assertSeedDashboard(applicant.page);
-  const { businessName } = await submitApplication(applicant.page, suffix);
+  const { businessName } = await submitApplication(
+    applicant.page,
+    gate6Establishment,
+  );
 
   const reviewer = await staffContext(
     browser,
@@ -268,6 +313,7 @@ test("@gate6 applicant, officer, hosted payment, permit and signed verifier happ
   await expect(
     applicant.page.getByText("Synthetic payment simulator, no real money"),
   ).toBeVisible();
+  await captureScreenshot(applicant.page, "nairobi-hosted-checkout");
   await completeHostedDecision(applicant.page, "Pay");
   await expect(applicant.page.getByRole("status")).toContainText(
     "Payment confirmed",
@@ -275,8 +321,7 @@ test("@gate6 applicant, officer, hosted payment, permit and signed verifier happ
   const verifier = await verifyIssued(
     applicant.page,
     browser,
-    businessName,
-    suffix,
+    gate6Establishment,
   );
   await assertNoUuids(applicant.page);
   await captureScreenshot(applicant.page, "nairobi-issued-permit");
@@ -291,11 +336,10 @@ test("@gate6 applicant, officer, hosted payment, permit and signed verifier happ
 test("@gate7 ownership, payment refusal and signed revocation paths", async ({
   browser,
 }) => {
-  const suffix = crypto.randomUUID().replaceAll("-", "").slice(0, 8);
   const owner = await applicantContext(browser);
   const { businessName, proposalId } = await submitApplication(
     owner.page,
-    suffix,
+    gate7Establishment,
   );
   const reviewer = await staffContext(
     browser,
@@ -489,8 +533,7 @@ test("@gate7 ownership, payment refusal and signed revocation paths", async ({
   const issuedVerifier = await verifyIssued(
     owner.page,
     browser,
-    businessName,
-    suffix,
+    gate7Establishment,
   );
   await issuedVerifier.context.close();
 

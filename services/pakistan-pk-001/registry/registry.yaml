@@ -6,22 +6,19 @@ project:
   canonicalBaseIri: https://requirements.pakistan.example.test
   version: 0.1.0
   defaultLanguage: en
-  display:
-    label: Pakistan Regulatory Registry
-    description: Published regulatory licences, certificates and other obligations governed by jurisdiction.
+  label: Pakistan Regulatory Registry
+  description: Published regulatory licences, certificates and other obligations governed by jurisdiction.
 package:
   sourceRevision: pakistan-pk-001-demo
 datasets:
   requirements:
-    display:
-      label: Published RLCO requirements
-      description: Current regulatory obligations shared with government and delivery partners.
+    label: Published RLCO requirements
+    description: Current regulatory obligations shared with government and delivery partners.
 reviewAuthorities:
   casework:
     protocol: id.registrystack.org/protocols/review/v1
-    display:
-      label: Requirement review
-      description: Independent review and validation supplied by Registry Casework.
+    label: Requirement review
+    description: Independent review and validation supplied by Registry Casework.
 recordTypes:
   requirement:
     route: requirements
@@ -29,10 +26,9 @@ recordTypes:
     mutationMode: mutable
     mutationPolicy:
       patch: proposal-required
-    display:
-      label: Regulatory requirement
-      titleField: title
-      description: One jurisdiction-scoped published delivery requirement.
+    label: Regulatory requirement
+    titleField: title
+    description: One jurisdiction-scoped published delivery requirement.
     disclosureConditions:
       unpublished:
         when:
@@ -150,9 +146,8 @@ actionPlans:
 
 actions:
   correct-published-requirement:
-    display:
-      label: Correct a published requirement
-      description: Freeze one correction and its legal basis for independent review and validation.
+    label: Correct a published requirement
+    description: Freeze one correction and its legal basis for independent review and validation.
     execution:
       mode: proposal
       proposal:

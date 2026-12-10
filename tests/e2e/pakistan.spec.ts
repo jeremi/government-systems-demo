@@ -293,6 +293,7 @@ test("@gate9 Gazette invariant, edition visibility and two-stage separation of d
     await expect(task.locator('[data-testid="decision-status"]')).toContainText(
       "409 Separation of duties",
     );
+    await captureScreenshot(reviewer.page, "pakistan-separation-of-duties");
 
     const validator = await session(
       browser,

@@ -10,7 +10,7 @@ Start with each service's `service.yaml` to see its Registry Stack products, rol
 
 ## Run locally
 
-Install Node.js 24, Docker, uv, Python 3.11–3.14, curl, Git, and jq. Install [Registry Stack v0.55.1](https://github.com/registrystack/registry-stack/releases/tag/v0.55.1) and the four components below. The exact public SDK pin is in [package.json](package.json). The first run downloads the npm and Python dependencies and the dev runner's PostgreSQL image. See the [Registry Stack installation guide](https://docs.registrystack.org/tutorials/first-breg/#install-registry-stack).
+Install Node.js 24, Docker, uv, Python 3.11–3.14, curl, Git, and jq. Install [Registry Stack v0.56.1](https://github.com/registrystack/registry-stack/releases/tag/v0.56.1) and the four components below. The exact public SDK pin is in [package.json](package.json). The first run downloads the npm and Python dependencies and the dev runner's PostgreSQL image. See the [Registry Stack installation guide](https://docs.registrystack.org/tutorials/first-breg/#install-registry-stack).
 
 ```sh
 rstack install breg casework evidence session

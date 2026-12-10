@@ -126,6 +126,10 @@ export async function captureScreenshot(
     "Invalid screenshot destination",
   );
   await mkdir(directory, { recursive: true });
+  await page.evaluate(() => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    window.scrollTo(0, 0);
+  });
   await page.screenshot({
     path: join(directory, `${name}.png`),
     animations: "disabled",

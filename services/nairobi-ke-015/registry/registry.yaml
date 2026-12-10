@@ -7,22 +7,19 @@ project:
   version: 0.1.0
   defaultLanguage: en
   timezone: Africa/Nairobi
-  display:
-    label: Nairobi LiquorPay
-    description: Synthetic KE-015 liquor permits, fee bills, payment receipts, and revocation.
+  label: Nairobi LiquorPay
+  description: Synthetic KE-015 liquor permits, fee bills, payment receipts, and revocation.
 package:
   sourceRevision: nairobi-ke-015-0.1.0
 datasets:
   licensing:
-    display:
-      label: Liquor licensing
-      description: Synthetic establishment permits and authoritative county fee bills.
+    label: Liquor licensing
+    description: Synthetic establishment permits and authoritative county fee bills.
 reviewAuthorities:
   casework:
     protocol: id.registrystack.org/protocols/review/v1
-    display:
-      label: Premises inspection review
-      description: Independent sub-county inspection before a fee becomes payable.
+    label: Premises inspection review
+    description: Independent sub-county inspection before a fee becomes payable.
 vocabularies:
   sub-county:
     values: [westlands, starehe, langata]
@@ -42,10 +39,9 @@ recordTypes:
     primaryDataset: licensing
     mutationMode: mutable
     classification: restricted
-    display:
-      label: Liquor permit
-      titleField: business-name
-      description: A synthetic Nairobi liquor permit for one establishment.
+    label: Liquor permit
+    titleField: business-name
+    description: A synthetic Nairobi liquor permit for one establishment.
     fields:
       - id: permit-reference
         apiName: permitReference
@@ -217,10 +213,9 @@ recordTypes:
     primaryDataset: licensing
     mutationMode: mutable
     classification: restricted
-    display:
-      label: Liquor permit fee bill
-      titleField: bill-reference
-      description: The authoritative minor-unit fee and its currently bound provider attempt.
+    label: Liquor permit fee bill
+    titleField: bill-reference
+    description: The authoritative minor-unit fee and its currently bound provider attempt.
     fields:
       - id: bill-reference
         apiName: billReference
@@ -373,9 +368,9 @@ actionPlans:
     abi: registry.action-plan/v1
 actions:
   seed-permit:
-    display:
-      label: Seed synthetic LiquorPay permit
-      description: Create one fixed synthetic demonstration record. This Action is not granted to any human or payment caller.
+    label: Seed synthetic LiquorPay permit
+    description: Create one fixed synthetic demonstration record. This Action is not granted to any human or payment caller.
+    presentation:
       purpose: synthetic-seed
     execution: { mode: immediate }
     inputs:
@@ -448,9 +443,8 @@ actions:
               paid-at,
             ]
   apply-for-permit:
-    display:
-      label: Apply for a liquor permit
-      description: Freeze an applicant-owned application for one sub-county premises review.
+    label: Apply for a liquor permit
+    description: Freeze an applicant-owned application for one sub-county premises review.
     execution:
       mode: proposal
       proposal:
@@ -632,9 +626,8 @@ actions:
         - code: tariff-unavailable
           label: No authoritative tariff is configured for this category.
   bind-payment-attempt:
-    display:
-      label: Bind hosted payment attempt
-      description: Bind one exact provider request before a receipt can issue a permit.
+    label: Bind hosted payment attempt
+    description: Bind one exact provider request before a receipt can issue a permit.
     execution: { mode: immediate }
     inputs:
       - {
@@ -695,9 +688,8 @@ actions:
             active-request-id: { fromInput: request-id }
             active-wire-bill-id: { fromInput: wire-bill-id }
   record-failed-payment-attempt:
-    display:
-      label: Record failed hosted payment
-      description: Reopen only the currently bound unpaid bill for another attempt.
+    label: Record failed hosted payment
+    description: Reopen only the currently bound unpaid bill for another attempt.
     execution: { mode: immediate }
     inputs:
       - {
@@ -763,9 +755,8 @@ actions:
           set:
             bill-status: { value: due }
   record-fee-receipt-and-issue:
-    display:
-      label: Record verified fee receipt and issue permit
-      description: Atomically pay the exact bound bill and issue its linked permit.
+    label: Record verified fee receipt and issue permit
+    description: Atomically pay the exact bound bill and issue its linked permit.
     execution: { mode: immediate }
     inputs:
       - {
@@ -898,9 +889,8 @@ actions:
           operation: patch
           fields: [bill-status, provider-reference, paid-at]
   revoke-permit:
-    display:
-      label: Revoke issued liquor permit
-      description: Record a bounded public revocation reason for one issued permit.
+    label: Revoke issued liquor permit
+    description: Record a bounded public revocation reason for one issued permit.
     execution: { mode: immediate }
     inputs:
       - {
