@@ -34,15 +34,7 @@ export async function handleClaimValidation(
       return json({ message: "The validation task is unavailable." }, 404);
     }
     if (task.heldByCaller) return json(task);
-    const claimed = await Promise.race([
-      reviews.claim(task, { signal: ctx.signal }),
-      new Promise<never>((_, reject) =>
-        setTimeout(
-          () => reject(new Error("Casework claim response timed out.")),
-          2500,
-        ),
-      ),
-    ]);
+    const claimed = await reviews.claim(task, { signal: ctx.signal });
     return json(claimed);
   } catch (error) {
     if (error instanceof RegistryError) {
@@ -79,18 +71,6 @@ export async function handleClaimValidation(
           error.status,
         );
       }
-    }
-    try {
-      const holdings = await reviews.holdings({
-        queue: "requirement-reviews",
-        signal: ctx.signal,
-      });
-      const task = holdings.items.find((item) => item.taskId === taskId);
-      if (task?.stageId === "aktu-validation") {
-        return json(task);
-      }
-    } catch {
-      ctx.log.warn("Casework validation claim recovery failed.");
     }
     ctx.log.error("Casework validation claim failed.");
     return json({ message: "The validation task could not be claimed." }, 502);

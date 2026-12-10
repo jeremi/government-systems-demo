@@ -8,6 +8,17 @@ Two services use the same Registry Stack binaries. [Nairobi LiquorPay](services/
 
 Start with each service's `service.yaml` to see its Registry Stack products, roles, and functions.
 
+## Explore the code (5-minute tour)
+
+| What to inspect                                                   | Files                                                                                                                                                                                                                                                              |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Service assembly, caller roles, and least-privilege functions     | [`services/nairobi-ke-015/service.yaml`](services/nairobi-ke-015/service.yaml) · [`services/pakistan-pk-001/service.yaml`](services/pakistan-pk-001/service.yaml)                                                                                                  |
+| Schemas, `restricted` PII, and `404` row boundaries               | [`services/nairobi-ke-015/registry/registry.yaml`](services/nairobi-ke-015/registry/registry.yaml) · [`services/pakistan-pk-001/registry/registry.yaml`](services/pakistan-pk-001/registry/registry.yaml)                                                          |
+| Authoritative tariff calculation and atomic permit issuance       | [`assess-authoritative-tariff.rhai`](services/nairobi-ke-015/registry/plans/assess-authoritative-tariff.rhai) · [`issue-paid-permit.rhai`](services/nairobi-ke-015/registry/plans/issue-paid-permit.rhai)                                                          |
+| Review queues, statutory SLAs, and two-stage separation of duties | [`services/pakistan-pk-001/casework/casework.yaml`](services/pakistan-pk-001/casework/casework.yaml) · [`services/nairobi-ke-015/casework/casework.yaml`](services/nairobi-ke-015/casework/casework.yaml)                                                          |
+| Server-side P2G payment check and `ES256` signed proofs           | [`confirm-fee-payment/handler.ts`](services/nairobi-ke-015/functions/confirm-fee-payment/handler.ts) · [`verify-permit-qr/handler.ts`](services/nairobi-ke-015/functions/verify-permit-qr/handler.ts) · [`support/verify-evidence.ts`](support/verify-evidence.ts) |
+| Local GovStack P2G fee-collection simulator                       | [`mocks/payment-simulator/README.md`](mocks/payment-simulator/README.md) · [`mocks/payment-simulator/P2G-SPEC.md`](mocks/payment-simulator/P2G-SPEC.md)                                                                                                            |
+
 ## Run locally
 
 Install Node.js 24, Docker, uv, Python 3.11–3.14, curl, Git, and jq. Install [Registry Stack v0.56.1](https://github.com/registrystack/registry-stack/releases/tag/v0.56.1) and the four components below. The exact public SDK pin is in [package.json](package.json). The first run downloads the npm and Python dependencies and the dev runner's PostgreSQL image. See the [Registry Stack installation guide](https://docs.registrystack.org/tutorials/first-breg/#install-registry-stack).

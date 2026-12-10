@@ -44,13 +44,8 @@ gate() {
 }
 
 check_baseline() {
-	if [[ -n "${DEMO_REHEARSAL_ROOT:-}" ]]; then
-		run node "$demo_root/scripts/snapshot-protected.mjs" "$DEMO_REHEARSAL_ROOT" "${DEMO_BASELINE_BEFORE:?Give the initial protected snapshot}"
-	else
-		# A new public checkout has no rehearsal directories.
-		run git --no-optional-locks -C "$demo_root" status --short -- projects runs &&
-			[[ ! -e "$demo_root/projects" && ! -e "$demo_root/runs" ]]
-	fi
+	run git --no-optional-locks -C "$demo_root" status --short -- projects runs &&
+		[[ ! -e "$demo_root/projects" && ! -e "$demo_root/runs" ]]
 }
 
 check_install() {
@@ -183,5 +178,5 @@ gate 11 "Loopback-only browser requests" run node "$demo_root/scripts/check-brow
 gate 12 "Clean, repeatable startup and shutdown" check_lifecycle
 gate 13 "Public repository hygiene" run node "$demo_root/tests/hygiene/check-public-hygiene.mjs"
 gate 14 "Documentation and high-DPI captures" run node "$demo_root/scripts/check-docs.mjs" "$DEMO_SCREENSHOTS"
-gate 1 "Protected rehearsal baseline" check_baseline
+gate 1 "Standalone checkout layout" check_baseline
 exit "$failed"
