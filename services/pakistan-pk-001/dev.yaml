@@ -16,6 +16,7 @@ people:
         jurisdictions: [PK-ICT, PK-PB]
   editor:
     subject: editor
+    displayName: "Department editor · Gazette amendment author (editor)"
     client: requirement-editor
     roles: [editor]
     claims:
@@ -25,6 +26,7 @@ people:
       breg: requirement-maintenance
   reviewer:
     subject: reviewer
+    displayName: "Technical reviewer · Stage 1 substantive check (reviewer)"
     client: requirement-reviewer
     roles: [reviewer]
     claims:
@@ -34,6 +36,7 @@ people:
       breg: requirement-review
   validator:
     subject: validator
+    displayName: "BOI / AKTU validator · Stage 2 publication (validator)"
     client: requirement-validator
     roles: [validator]
     claims:
@@ -43,6 +46,7 @@ people:
       breg: requirement-review
   partner:
     subject: partner
+    displayName: "Delivery partner · Federal and Punjab catalog (partner)"
     client: programme-partner
     roles: [partner]
     claims:
@@ -54,6 +58,7 @@ people:
       breg: programme-delivery
   outside-partner:
     subject: outside-partner
+    displayName: "Provincial partner · Punjab-only catalog (outside-partner)"
     client: programme-partner
     roles: [partner]
     claims:

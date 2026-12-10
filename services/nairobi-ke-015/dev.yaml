@@ -9,14 +9,17 @@ audiences:
 people:
   applicant-one:
     subject: applicant-one
+    displayName: "Amina Wanjiku · Westlands business applicant (applicant-one)"
     client: permit-applicant
     roles: [applicant]
   applicant-two:
     subject: applicant-two
+    displayName: "Brian Kamau · Separate citizen account (applicant-two)"
     client: permit-applicant
     roles: [applicant]
   westlands-reviewer:
     subject: westlands-reviewer
+    displayName: "David Ochieng · Westlands licensing officer (westlands-reviewer)"
     client: permit-reviewer
     roles: [reviewer]
     claims:
@@ -24,6 +27,7 @@ people:
         registry_office: westlands
   starehe-reviewer:
     subject: starehe-reviewer
+    displayName: "Grace Muthoni · Starehe licensing officer (starehe-reviewer)"
     client: permit-reviewer
     roles: [reviewer]
     claims:
@@ -31,6 +35,7 @@ people:
         registry_office: starehe
   compliance-revoker:
     subject: compliance-revoker
+    displayName: "Faith Njeri · County compliance revoker (compliance-revoker)"
     client: permit-revoker
     roles: [revoker]
     claims:
@@ -38,6 +43,7 @@ people:
         registry_office: westlands
   inspector:
     subject: public-inspector
+    displayName: "Peter Otieno · Field QR permit inspector (inspector)"
     client: permit-inspector
     roles: [inspector]
     claims:
