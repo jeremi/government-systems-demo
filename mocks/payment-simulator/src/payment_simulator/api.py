@@ -258,6 +258,7 @@ def create_app(settings=None, store=None):
             "content": {
                 "application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}
             },
+            **({"description": "Content Too Large"} if status == 413 else {}),
         }
         for status in (400, 401, 403, 404, 409, 413, 415, 503)
     }

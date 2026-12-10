@@ -29,10 +29,12 @@ Start with each service's `service.yaml` to see its Registry Stack products, rol
 
 ## Run locally
 
-Install Node.js 24, Docker, uv, Python 3.11–3.14, curl, Git, and jq. Install [Registry Stack v0.56.1](https://github.com/registrystack/registry-stack/releases/tag/v0.56.1) and the four components below. The exact public SDK pin is in [package.json](package.json). The first run downloads the npm and Python dependencies and the dev runner's PostgreSQL image. See the [Registry Stack installation guide](https://docs.registrystack.org/tutorials/first-breg/#install-registry-stack).
+Install Node.js 24, Docker, uv, Python 3.11–3.14, curl, Git, and jq. Install [Registry Stack v0.56.1](https://github.com/registrystack/registry-stack/releases/tag/v0.56.1) and the four components below (see [release verification](https://github.com/registrystack/registry-stack/blob/v0.56.1/release/VERIFY.md) and the [installation guide](https://docs.registrystack.org/tutorials/first-breg/#install-registry-stack)). The exact public SDK pin is in [package.json](package.json). The first run downloads the npm and Python dependencies and the dev runner's PostgreSQL image.
 
 ```sh
-rstack install breg casework evidence session
+curl -fsSLO https://github.com/registrystack/registry-stack/releases/download/v0.56.1/rstack-v0.56.1-install.sh
+bash rstack-v0.56.1-install.sh breg casework evidence session
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
 From this checkout's root, start either or both services.
@@ -67,6 +69,8 @@ Install ShellCheck and shfmt for script checks. Install Chromium once using the 
 ```sh
 npm ci --prefix "$PWD" --ignore-scripts
 npm exec --prefix "$PWD" -- playwright install chromium
+# On minimal Linux machines without desktop browser libraries, also run:
+# sudo npm exec --prefix "$PWD" -- playwright install-deps chromium
 "$PWD/scripts/stop-all.sh"
 "$PWD/scripts/verify-all.sh"
 ```

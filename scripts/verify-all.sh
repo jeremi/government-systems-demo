@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2329
+# shellcheck disable=SC2317,SC2329
 set -euo pipefail
 
 verify_root="$(dirname "$(dirname "$(realpath "${BASH_SOURCE[0]}")")")"
